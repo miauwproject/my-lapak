@@ -11,6 +11,7 @@ header{background:#0f2a4d;color:#fff}
 .header-inner{max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
 .brand .logo{width:40px;height:40px;flex:none}
+.brand img.logo{border-radius:50%;object-fit:cover}
 .brand h1{font-size:19px;line-height:1.15}
 .brand p{font-size:12.5px;color:#9db4d0}
 .header-actions{display:flex;gap:10px}
@@ -80,6 +81,7 @@ body.ro .product-card{opacity:.55;cursor:not-allowed}
 .cust-label svg{width:16px;height:16px}
 .cust-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:28px 26px;text-align:center;box-shadow:0 8px 24px rgba(15,42,77,.06)}
 .cust-card .logo{width:56px;height:56px;margin:0 auto 12px;display:block}
+.cust-card img.logo{border-radius:50%;object-fit:cover}
 .cust-card h2{font-size:20px;letter-spacing:4px;color:#0f2440}
 .cust-card .sub{font-size:12px;letter-spacing:2px;color:#64748b;margin-top:4px}
 .pill{display:inline-flex;align-items:center;gap:7px;margin-top:16px;padding:7px 15px;border-radius:999px;font-size:14px;font-weight:700}
@@ -293,6 +295,7 @@ var paid = null;
 var query = "";
 var SHOP_ID = null;
 var SHOP_NAME = "";
+var SHOP_LOGO = "";
 var SHOP_ROLE_PERMS = null;
 var CUR_USER = null;
 var CASHIER_NAME = "";
@@ -474,6 +477,20 @@ function canOrder(role, email){
   var perms = (SHOP_ROLE_PERMS && SHOP_ROLE_PERMS[role]) || DEFAULT_ROLE_PERMS[role] || [];
   return perms.indexOf("order") !== -1;
 }
+/* ---------- logo toko: ganti SVG "M" dgn logo toko bila ada ---------- */
+function applyShopLogo(){
+  if (!SHOP_LOGO) return;
+  var els = document.querySelectorAll(".brand .logo, .cust-card .logo");
+  for (var i = 0; i < els.length; i++){
+    var el = els[i];
+    if (el.tagName.toLowerCase() === "img") continue;
+    var img = document.createElement("img");
+    img.className = "logo";
+    img.src = SHOP_LOGO;
+    img.alt = "";
+    el.parentNode.replaceChild(img, el);
+  }
+}
 async function handleLogin(u){
   CUR_USER = {uid:u.uid, name:u.displayName || (u.email ? u.email.split("@")[0] : "Pengguna"), email:u.email || "", photo:u.photoURL || ""};
   showScreen("screenLoading");
@@ -487,6 +504,8 @@ async function handleLogin(u){
     var sd = await FBDb.collection("shops").doc(SHOP_ID).get();
     var sdata = sd.exists ? sd.data() : {};
     SHOP_NAME = sdata.name || "Toko Saya";
+    SHOP_LOGO = (sdata.logo && String(sdata.logo).length > 10) ? sdata.logo : "";
+    applyShopLogo();
     SHOP_ROLE_PERMS = sdata.rolePerms || (sdata.settings && sdata.settings.rolePerms) || null;
     if (!canOrder(role, CUR_USER.email)){
       var dt = $("#deniedText");
