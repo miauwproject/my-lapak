@@ -321,7 +321,7 @@ function statusNow(){
   return "Selamat datang";
 }
 function snapshot(){
-  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || ""};
+  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || ""};
 }
 function publish(){
   if (isCustomer) return;
@@ -345,6 +345,16 @@ function renderCustomer(box, snap){
   if (snap && snap.shopName){
     var names = box.querySelectorAll(".cust-shop-name");
     for (var n = 0; n < names.length; n++) names[n].textContent = snap.shopName.toUpperCase();
+  }
+  if (snap && snap.shopLogo){
+    var logos = box.querySelectorAll(".logo");
+    for (var li = 0; li < logos.length; li++){
+      var lg = logos[li];
+      if (lg.tagName.toLowerCase() === "img"){ if (lg.getAttribute("src") !== snap.shopLogo) lg.src = snap.shopLogo; continue; }
+      var im = document.createElement("img");
+      im.className = "logo"; im.src = snap.shopLogo; im.alt = "";
+      lg.parentNode.replaceChild(im, lg);
+    }
   }
   if (st) st.textContent = status;
   if (pill) pill.className = "pill " + (PILL[status] || "pill-welcome");
