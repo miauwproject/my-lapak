@@ -65,6 +65,13 @@ body.ro .product-card{opacity:.55;cursor:not-allowed}
 .method.sel{border-color:#0ea5e9;background:#f0f9ff;color:#0369a1}
 #cashBox{margin-top:14px}
 #cashBox label{display:block;font-size:13px;color:#64748b;margin-bottom:6px}
+#qrisBox{margin-top:14px;text-align:center}
+#qrisBox img{width:190px;max-width:80%;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:6px}
+#qrisBox .qris-cap{font-size:13px;color:#64748b;margin-top:8px}
+#qrisBox .qris-warn{font-size:13.5px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;text-align:left}
+.cust-qris{margin-top:14px;text-align:center}
+.cust-qris img{width:180px;max-width:80%;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:6px}
+.cust-qris p{font-size:13px;color:#64748b;margin-top:8px}
 #cashInput{width:100%;padding:12px 14px;border:1px solid #d7e0ea;border-radius:10px;font:inherit;font-size:16px;outline:none}
 #cashInput:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
 .change-row{margin-top:10px;font-size:14.5px;color:#475569}
@@ -206,6 +213,11 @@ aside{position:sticky;top:20px}
             <button class="method" type="button" data-method="qris"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M21 14v.01M14 21v.01M21 21v.01"/></svg><span>QRIS</span></button>
             <button class="method" type="button" data-method="transfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Transfer</span></button>
           </div>
+          <div id="qrisBox" style="display:none">
+            <img id="qrisImg" alt="Kode QRIS toko" style="display:none">
+            <p class="qris-cap" id="qrisCap" style="display:none">Minta pembeli scan, lalu ketuk Bayar.</p>
+            <div class="qris-warn" id="qrisWarn" style="display:none">Belum ada gambar QRIS. Upload di Pengaturan → Metode Pembayaran.</div>
+          </div>
           <div id="cashBox" style="display:none">
             <label for="cashInput">Uang tunai (Rp)</label>
             <input id="cashInput" type="number" inputmode="numeric" placeholder="cth: 100000">
@@ -229,6 +241,7 @@ aside{position:sticky;top:20px}
           <div class="sub">LAYAR CUSTOMER</div>
           <div><span class="pill pill-welcome"><span class="dot"></span><span id="customerStatus">Selamat datang</span></span></div>
           <p class="cust-sub" id="customerSub">Belanjaan Anda akan tampil di sini.</p>
+          <div class="cust-qris" style="display:none"><img class="qris-img" alt="Kode QRIS toko"><p>Scan QRIS untuk bayar</p></div>
           <div class="ci-list" id="customerItems"></div>
           <div class="cust-total"><div class="lbl">TOTAL</div><div class="big" id="customerTotal">Rp 0</div></div>
           <div class="cust-foot">Layar customer &bull; hanya menampilkan, tidak bisa diubah dari sini</div>
@@ -246,6 +259,7 @@ aside{position:sticky;top:20px}
     <div class="sub">LAYAR CUSTOMER</div>
     <div><span class="pill pill-waiting"><span class="dot"></span><span id="customerStatus">Menunggu kasir...</span></span></div>
     <p class="cust-sub" id="customerSub">Layar customer siap &mdash; menunggu transaksi dari kasir.</p>
+    <div class="cust-qris" style="display:none"><img class="qris-img" alt="Kode QRIS toko"><p>Scan QRIS untuk bayar</p></div>
     <div class="ci-list" id="customerItems"></div>
     <div class="cust-total"><div class="lbl">TOTAL</div><div class="big" id="customerTotal">Rp 0</div></div>
     <div class="cust-foot">Layar customer &bull; hanya menampilkan, tidak bisa diubah dari sini</div>
@@ -296,6 +310,7 @@ var query = "";
 var SHOP_ID = null;
 var SHOP_NAME = "";
 var SHOP_LOGO = "";
+var SHOP_QRIS = "";
 var SHOP_ROLE_PERMS = null;
 var CUR_USER = null;
 var CASHIER_NAME = "";
@@ -321,7 +336,7 @@ function statusNow(){
   return "Selamat datang";
 }
 function snapshot(){
-  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || ""};
+  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || "", qris: (!paid && method === "qris" && SHOP_QRIS) ? SHOP_QRIS : ""};
 }
 function publish(){
   if (isCustomer) return;
@@ -354,6 +369,16 @@ function renderCustomer(box, snap){
       var im = document.createElement("img");
       im.className = "logo"; im.src = snap.shopLogo; im.alt = "";
       lg.parentNode.replaceChild(im, lg);
+    }
+  }
+  var qbox = box.querySelector(".cust-qris");
+  if (qbox){
+    var qimg = qbox.querySelector("img");
+    if (snap && snap.qris){
+      if (qimg && qimg.getAttribute("src") !== snap.qris) qimg.src = snap.qris;
+      qbox.style.display = "block";
+    } else {
+      qbox.style.display = "none";
     }
   }
   if (st) st.textContent = status;
@@ -515,6 +540,7 @@ async function handleLogin(u){
     var sdata = sd.exists ? sd.data() : {};
     SHOP_NAME = sdata.name || "Toko Saya";
     SHOP_LOGO = (sdata.logo && String(sdata.logo).length > 10) ? sdata.logo : "";
+    SHOP_QRIS = (sdata.qris && String(sdata.qris).length > 10) ? sdata.qris : "";
     applyShopLogo();
     SHOP_ROLE_PERMS = sdata.rolePerms || (sdata.settings && sdata.settings.rolePerms) || null;
     if (!canOrder(role, CUR_USER.email)){
@@ -609,6 +635,14 @@ function renderCart(){
   var methods = document.querySelectorAll(".method");
   for (var k = 0; k < methods.length; k++) methods[k].classList.toggle("sel", methods[k].dataset.method === method);
   var cb = $("#cashBox"); if (cb) cb.style.display = method === "tunai" ? "block" : "none";
+  var qb = $("#qrisBox"); if (qb) qb.style.display = method === "qris" ? "block" : "none";
+  var qi = $("#qrisImg");
+  if (qi){
+    if (SHOP_QRIS && qi.getAttribute("src") !== SHOP_QRIS) qi.src = SHOP_QRIS;
+    qi.style.display = (method === "qris" && SHOP_QRIS) ? "block" : "none";
+  }
+  var qc = $("#qrisCap"); if (qc) qc.style.display = (method === "qris" && SHOP_QRIS) ? "block" : "none";
+  var qw = $("#qrisWarn"); if (qw) qw.style.display = (method === "qris" && !SHOP_QRIS) ? "block" : "none";
   updateChange();
   refreshPay();
 }
