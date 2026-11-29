@@ -567,10 +567,15 @@ async function handleLogin(u){
     CASHIER_NAME = udata.name || CUR_USER.name;
     var sd = await FBDb.collection("shops").doc(SHOP_ID).get();
     var sdata = sd.exists ? sd.data() : {};
+    var privData = {};
+    try {
+      var pd = await FBDb.collection("shops").doc(SHOP_ID).collection("private").doc("settings").get();
+      if (pd.exists) privData = pd.data() || {};
+    } catch (e) {}
     SHOP_NAME = sdata.name || "Toko Saya";
     SHOP_LOGO = (sdata.logo && String(sdata.logo).length > 10) ? sdata.logo : "";
     SHOP_QRIS = (sdata.qris && String(sdata.qris).length > 10) ? sdata.qris : "";
-    SHOP_BANKS = Array.isArray(sdata.payBanks) ? sdata.payBanks.filter(function(b){ return b && (b.bank || b.no); }) : [];
+    SHOP_BANKS = Array.isArray(privData.payBanks) ? privData.payBanks.filter(function(b){ return b && (b.bank || b.no); }) : (Array.isArray(sdata.payBanks) ? sdata.payBanks.filter(function(b){ return b && (b.bank || b.no); }) : []);
     applyShopLogo();
     SHOP_ROLE_PERMS = sdata.rolePerms || (sdata.settings && sdata.settings.rolePerms) || null;
     if (!canOrder(role, CUR_USER.email)){
