@@ -72,6 +72,10 @@ body.ro .product-card{opacity:.55;cursor:not-allowed}
 .cust-qris{margin-top:14px;text-align:center}
 .cust-qris img{width:min(78vw,420px);max-width:92%;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:6px}
 .cust-qris p{font-size:13px;color:#64748b;margin-top:8px}
+.cust-method{font-size:22px;font-weight:800;margin-top:14px;text-align:center}
+.cust-bank{margin-top:10px;text-align:center;font-size:15px;line-height:1.7}
+.cust-bank .bk{font-size:16px}
+.cust-bank-empty{font-size:13px;color:#94a3b8}
 #cashInput{width:100%;padding:12px 14px;border:1px solid #d7e0ea;border-radius:10px;font:inherit;font-size:16px;outline:none}
 #cashInput:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
 .change-row{margin-top:10px;font-size:14.5px;color:#475569}
@@ -240,6 +244,8 @@ aside{position:sticky;top:20px}
           <h2 class="cust-shop-name">My Lapak</h2>
           <div class="sub">LAYAR CUSTOMER</div>
           <div><span class="pill pill-welcome"><span class="dot"></span><span id="customerStatus">Selamat datang</span></span></div>
+          <div class="cust-method" style="display:none"></div>
+          <div class="cust-bank" style="display:none"></div>
           <p class="cust-sub" id="customerSub">Belanjaan Anda akan tampil di sini.</p>
           <div class="cust-qris" style="display:none"><img class="qris-img" alt="Kode QRIS toko"><p>Scan QRIS untuk bayar</p></div>
           <div class="ci-list" id="customerItems"></div>
@@ -258,6 +264,8 @@ aside{position:sticky;top:20px}
     <h2 class="cust-shop-name">My Lapak</h2>
     <div class="sub">LAYAR CUSTOMER</div>
     <div><span class="pill pill-waiting"><span class="dot"></span><span id="customerStatus">Menunggu kasir...</span></span></div>
+    <div class="cust-method" style="display:none"></div>
+    <div class="cust-bank" style="display:none"></div>
     <p class="cust-sub" id="customerSub">Layar customer siap &mdash; menunggu transaksi dari kasir.</p>
     <div class="cust-qris" style="display:none"><img class="qris-img" alt="Kode QRIS toko"><p>Scan QRIS untuk bayar</p></div>
     <div class="ci-list" id="customerItems"></div>
@@ -311,6 +319,7 @@ var SHOP_ID = null;
 var SHOP_NAME = "";
 var SHOP_LOGO = "";
 var SHOP_QRIS = "";
+var SHOP_BANKS = [];
 var SHOP_ROLE_PERMS = null;
 var CUR_USER = null;
 var CASHIER_NAME = "";
@@ -336,7 +345,7 @@ function statusNow(){
   return "Selamat datang";
 }
 function snapshot(){
-  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || "", qris: (!paid && method === "qris" && SHOP_QRIS) ? SHOP_QRIS : ""};
+  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || "", qris: (!paid && method === "qris" && SHOP_QRIS) ? SHOP_QRIS : "", payMethod: (!paid && method) ? method : "", payBanks: (!paid && method === "transfer") ? SHOP_BANKS : []};
 }
 function publish(){
   if (isCustomer) return;
@@ -380,6 +389,26 @@ function renderCustomer(box, snap){
     } else {
       qbox.style.display = "none";
     }
+  }
+  var mbox = box.querySelector(".cust-method");
+  var bbox = box.querySelector(".cust-bank");
+  var pm = (snap && snap.payMethod) ? snap.payMethod : "";
+  if (mbox){
+    if (pm){ mbox.textContent = METHOD_LABEL[pm] || pm; mbox.style.display = "block"; }
+    else mbox.style.display = "none";
+  }
+  if (bbox){
+    if (pm === "transfer"){
+      var banks = (snap && Array.isArray(snap.payBanks)) ? snap.payBanks : [];
+      if (banks.length){
+        bbox.innerHTML = banks.map(function(b){
+          return '<div class="bk"><b>' + esc(b.bank || "") + '</b> ' + esc(b.no || "") + '</div><div>a.n. ' + esc(b.an || "") + '</div>';
+        }).join("");
+      } else {
+        bbox.innerHTML = '<div class="cust-bank-empty">Belum ada rekening tersimpan</div>';
+      }
+      bbox.style.display = "block";
+    } else bbox.style.display = "none";
   }
   if (st) st.textContent = status;
   if (pill) pill.className = "pill " + (PILL[status] || "pill-welcome");
@@ -541,6 +570,7 @@ async function handleLogin(u){
     SHOP_NAME = sdata.name || "Toko Saya";
     SHOP_LOGO = (sdata.logo && String(sdata.logo).length > 10) ? sdata.logo : "";
     SHOP_QRIS = (sdata.qris && String(sdata.qris).length > 10) ? sdata.qris : "";
+    SHOP_BANKS = Array.isArray(sdata.payBanks) ? sdata.payBanks.filter(function(b){ return b && (b.bank || b.no); }) : [];
     applyShopLogo();
     SHOP_ROLE_PERMS = sdata.rolePerms || (sdata.settings && sdata.settings.rolePerms) || null;
     if (!canOrder(role, CUR_USER.email)){
