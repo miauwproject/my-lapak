@@ -73,11 +73,19 @@ body.ro .product-card{opacity:.55;cursor:not-allowed}
 .cust-qris img{width:min(78vw,420px);max-width:92%;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:6px}
 .cust-qris p{font-size:13px;color:#64748b;margin-top:8px}
 .cust-method{font-size:22px;font-weight:800;margin-top:14px;text-align:center}
+.cust-cash{margin-top:18px;border-top:1px dashed #dbe4ee;padding-top:14px;text-align:left}
+.cust-cash .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:16px}
+.cust-cash .row span{color:#64748b}
+.cust-cash .row b{color:#0f2440;font-size:19px}
+.cust-cash .row b.green{color:#15803d}
 .cust-bank{margin-top:10px;text-align:center;font-size:15px;line-height:1.7}
 .cust-bank .bk{font-size:16px}
 .cust-bank-empty{font-size:13px;color:#94a3b8}
 #cashInput{width:100%;padding:12px 14px;border:1px solid #d7e0ea;border-radius:10px;font:inherit;font-size:16px;outline:none}
 #cashInput:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+.quick-cash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.quick-cash button{padding:10px;border-radius:10px;border:1.5px solid #d7e0ea;background:#fff;color:#334155;font-weight:700;font-size:14px;cursor:pointer;font:inherit}
+.quick-cash button.on{border-color:#0ea5e9;background:#f0f9ff;color:#0369a1}
 .change-row{margin-top:10px;font-size:14.5px;color:#475569}
 .change-row b{color:#0f2440;font-size:17px}
 #btnPay{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
@@ -225,6 +233,14 @@ aside{position:sticky;top:20px}
           <div id="cashBox" style="display:none">
             <label for="cashInput">Uang tunai (Rp)</label>
             <input id="cashInput" type="number" inputmode="numeric" placeholder="cth: 100000">
+            <div class="quick-cash">
+              <button type="button" data-amt="pas">Uang Pas</button>
+              <button type="button" data-amt="10000">10rb</button>
+              <button type="button" data-amt="20000">20rb</button>
+              <button type="button" data-amt="50000">50rb</button>
+              <button type="button" data-amt="100000">100rb</button>
+              <button type="button" data-amt="150000">150rb</button>
+            </div>
             <div class="change-row">Kembalian: <b id="changeVal">Rp 0</b></div>
           </div>
           <button id="btnPay" type="button" disabled>Bayar</button>
@@ -250,6 +266,10 @@ aside{position:sticky;top:20px}
           <div class="cust-qris" style="display:none"><img class="qris-img" alt="Kode QRIS toko"><p>Scan QRIS untuk bayar</p></div>
           <div class="ci-list" id="customerItems"></div>
           <div class="cust-total"><div class="lbl">TOTAL</div><div class="big" id="customerTotal">Rp 0</div></div>
+          <div class="cust-cash" style="display:none">
+            <div class="row"><span>Uang dibayar</span><b class="cust-paid">Rp 0</b></div>
+            <div class="row"><span>Kembalian</span><b class="cust-change green">Rp 0</b></div>
+          </div>
           <div class="cust-foot">Layar customer &bull; hanya menampilkan, tidak bisa diubah dari sini</div>
         </div>
       </aside>
@@ -270,6 +290,10 @@ aside{position:sticky;top:20px}
     <div class="cust-qris" style="display:none"><img class="qris-img" alt="Kode QRIS toko"><p>Scan QRIS untuk bayar</p></div>
     <div class="ci-list" id="customerItems"></div>
     <div class="cust-total"><div class="lbl">TOTAL</div><div class="big" id="customerTotal">Rp 0</div></div>
+    <div class="cust-cash" style="display:none">
+      <div class="row"><span>Uang dibayar</span><b class="cust-paid">Rp 0</b></div>
+      <div class="row"><span>Kembalian</span><b class="cust-change green">Rp 0</b></div>
+    </div>
     <div class="cust-foot">Layar customer &bull; hanya menampilkan, tidak bisa diubah dari sini</div>
   </div>
 </div>
@@ -345,7 +369,7 @@ function statusNow(){
   return "Selamat datang";
 }
 function snapshot(){
-  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || "", qris: (!paid && method === "qris" && SHOP_QRIS) ? SHOP_QRIS : "", payMethod: (!paid && method) ? method : "", payBanks: (!paid && method === "transfer") ? SHOP_BANKS : []};
+  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || "", qris: (!paid && method === "qris" && SHOP_QRIS) ? SHOP_QRIS : "", payMethod: (!paid && method) ? method : "", payBanks: (!paid && method === "transfer") ? SHOP_BANKS : [], cashPaid: (!paid && method === "tunai") ? cashNum() : (paid && paid.method === "tunai" ? paid.total + (paid.change || 0) : 0), change: (!paid && method === "tunai") ? Math.max(0, cashNum() - cartTotal()) : (paid && paid.method === "tunai" ? (paid.change || 0) : 0)};
 }
 function publish(){
   if (isCustomer) return;
@@ -353,6 +377,11 @@ function publish(){
   var s = snapshot();
   try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch (e) {}
   try { if (bc) bc.postMessage(s); } catch (e) {}
+}
+function refreshCustomer(){
+  if (!posReady) return;
+  var panel = $("#custViewPanel");
+  if (panel) renderCustomer(panel, snapshot());
 }
 
 /* ---------- render customer ---------- */
@@ -409,6 +438,16 @@ function renderCustomer(box, snap){
       }
       bbox.style.display = "block";
     } else bbox.style.display = "none";
+  }
+  var cbox = box.querySelector(".cust-cash");
+  if (cbox){
+    var cPaid = (snap && snap.cashPaid) ? snap.cashPaid : 0;
+    var cChg = (snap && snap.change) ? snap.change : 0;
+    if (cPaid > 0){
+      var cp = cbox.querySelector(".cust-paid"); if (cp) cp.textContent = fmt(cPaid);
+      var cc = cbox.querySelector(".cust-change"); if (cc) cc.textContent = fmt(cChg);
+      cbox.style.display = "block";
+    } else cbox.style.display = "none";
   }
   if (st) st.textContent = status;
   if (pill) pill.className = "pill " + (PILL[status] || "pill-welcome");
@@ -650,6 +689,13 @@ function refreshPay(){
   var hint = $("#payHint");
   if (hint) hint.style.display = (method === "tunai" && items.length && cashNum() < cartTotal()) ? "block" : "none";
 }
+function setCash(v, el){
+  cash = String(v);
+  var ci = $("#cashInput"); if (ci) ci.value = String(v);
+  document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); });
+  if (el) el.classList.add("on");
+  updateChange(); refreshPay(); publish(); refreshCustomer();
+}
 function renderCart(){
   var items = cartItems();
   var qtyTotal = items.reduce(function(s, i){ return s + i.qty; }, 0);
@@ -754,6 +800,7 @@ async function doPay(){
     method = null;
     cash = "";
     var ci = $("#cashInput"); if (ci) ci.value = "";
+    document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); });
     var bn = $("#buyerName"); if (bn) bn.value = "";
     var bp = $("#buyerPhone"); if (bp) bp.value = "";
     var pst = $("#paySuccessText");
@@ -778,6 +825,7 @@ function newTx(){
   method = null;
   cash = "";
   var ci = $("#cashInput"); if (ci) ci.value = "";
+  document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); });
   var ps = $("#paySuccess"); if (ps) ps.style.display = "none";
   payError("");
   refreshPay();
@@ -816,7 +864,16 @@ for (var _k = 0; _k < _methods.length; _k++){
     renderAll();
   });
 }
-$("#cashInput").addEventListener("input", function(e){ cash = e.target.value; updateChange(); refreshPay(); });
+var _chips = document.querySelectorAll(".quick-cash button");
+for (var _c = 0; _c < _chips.length; _c++){
+  _chips[_c].addEventListener("click", function(){
+    if (!isActiveTab) return;
+    if (method !== "tunai") return;
+    var amt = this.getAttribute("data-amt");
+    setCash(amt === "pas" ? cartTotal() : parseInt(amt, 10), this);
+  });
+}
+$("#cashInput").addEventListener("input", function(e){ cash = e.target.value; document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); }); updateChange(); refreshPay(); publish(); refreshCustomer(); });
 $("#btnPay").addEventListener("click", doPay);
 $("#btnNewTx").addEventListener("click", newTx);
 $("#searchInput").addEventListener("input", function(e){ query = e.target.value; renderGrid(); });
