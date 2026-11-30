@@ -246,7 +246,7 @@ canvas.chart{width:100%;height:180px;background:var(--card);border-radius:12px}
 .helpbox b{color:var(--blue)}
 code{background:var(--codebg);padding:2px 6px;border-radius:6px;font-size:12px;word-break:break-all}
 .spin{width:36px;height:36px;border:4px solid #e5e7eb;border-top-color:var(--green);border-radius:50%;margin:20px auto;animation:sp 0.8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}} @keyframes catTestiIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}} .catTestiCard{animation:catTestiIn .4s ease} @keyframes catTestiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}} .catTestiFloat{animation:catTestiFloat 4s ease-in-out infinite}
+@keyframes sp{to{transform:rotate(360deg)}} @keyframes catTestiIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}} .catTestiCard{animation:catTestiIn .4s ease}
 .paytabs{display:flex;gap:8px;margin-bottom:12px}
 .paytabs button{flex:1;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);font-weight:700;font-size:14px;cursor:pointer}
 .paytabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
@@ -1236,6 +1236,68 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 .loc-pin{background:none;border:none}.loc-pin-in{font-size:32px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 </style>
+<!-- ADAPTIF KATALOG PC — code116 (dulu draft preview; scoping via class cat-mode) -->
+<style>
+/* ============ DRAFT ADAPTIF KATALOG PC (preview code116) — HANYA katalog ============
+   Prinsip: HANYA tampilan katalog (#catalogView aktif) yang melebar di PC.
+   App kasir/admin TETAP max-width 480px (body tidak disentuh saat katalog tidak aktif).
+   Scoping:
+   - elemen DI DALAM #catalogView (#catGrid, .cat-sec-row, #catFloatBar, .cat-cart-card,
+     .cat-hero, #catDetail, .cat-wa) -> selektor turunan "#catalogView.active ..."
+   - body + elemen GLOBAL (.modal checkout, dipakai kasir juga) -> "body.cat-mode"
+   Scoping body/modal via class "cat-mode" di <body> (dipasang initCatalog(),
+   dilepas showLock()) — aman di WebView tua, tanpa :has().
+   ============================================================================ */
+/* SEKSI TESTIMONI STATIS (user 1 Des 03:16): widget pindah dari kartu mengambang
+     di atas bar keranjang menjadi seksi di alur halaman (di bawah produk, sebelum
+     footer). HP: kartu menumpuk vertikal. PC: grid 3 kolom. */
+  #catalogView.active #catTestiWidget{padding:10px 14px 20px}
+  #catalogView.active .catTestiSec h3{font-size:18px;font-weight:800;margin:8px 0 12px}
+@media (min-width:768px){
+  body.cat-mode{max-width:760px}
+  #catalogView.active .catTestiGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  /* kolom cari barang: pendek (420px) + rata KIRI di PC (user 1 Des 03:02,
+     koreksi dari "kanan" → "kiri"): sejajar tepi kiri konten + chip kategori
+     (Semua/Sembako/Minuman/Snack). Wrapper .cat-search yang dipendekkan;
+     input width:100% ikut mengecil.
+     JARAK DARI HERO (user 1 Des 03:00: search nempel/nyatu sama header):
+     aturan dasar .cat-search margin-top:-24px (numpuk di hero) DITIMPA jadi +20px
+     supaya ada celah jelas antara hero dan search. HP TIDAK disentuh (overlap
+     hero di HP adalah desain existing). */
+  #catalogView.active .cat-search{max-width:420px;margin-left:0;margin-right:auto;margin-top:20px}
+  /* grid produk (tampilan hasil filter/pencarian) + baris seksi (tampilan etalase) */
+  #catalogView.active #catGrid{grid-template-columns:repeat(3,1fr);gap:10px}
+  #catalogView.active .cat-sec-row{grid-template-columns:repeat(3,1fr);gap:10px}
+  /* bar keranjang SETENGAH lebar + tengah bawah (user 1 Des 03:08):
+     380px = setengah dari konten 760px; centering tetap dari aturan dasar
+     (left:50% + translateX(-50%)). Bar libur tetap selebar konten. */
+  #catalogView.active #catFloatBar{max-width:380px}
+  #catalogView.active #catHolidayBar{max-width:760px}
+  /* kartu keranjang + modal checkout (global, makanya pakai :has) */
+  #catalogView.active .cat-cart-card{max-width:560px}
+  body.cat-mode .modal{max-width:640px}
+  /* hero + detail produk */
+  #catalogView.active .cat-hero{padding:44px 28px 60px}
+  #catalogView.active .cat-hero h1{font-size:30px}
+  #catalogView.active #catDetail{max-width:720px;margin-left:auto;margin-right:auto}
+  /* tombol WA nempel ke tepi kanan konten, bukan tepi viewport */
+  #catalogView.active .cat-wa{right:max(16px,calc(50% - 380px + 16px))}
+}
+@media (min-width:1024px){
+  body.cat-mode{max-width:1100px}
+  #catalogView.active #catGrid{grid-template-columns:repeat(4,1fr);gap:12px}
+  #catalogView.active .cat-sec-row{grid-template-columns:repeat(4,1fr);gap:12px}
+  /* bar keranjang setengah lebar konten (550px = setengah dari 1100px), tengah bawah */
+  #catalogView.active #catFloatBar{max-width:550px}
+  #catalogView.active #catHolidayBar{max-width:1100px}
+  #catalogView.active .cat-cart-card{max-width:640px}
+  body.cat-mode .modal{max-width:680px}
+  #catalogView.active .cat-hero{padding:52px 32px 68px}
+  #catalogView.active .cat-hero h1{font-size:34px}
+  #catalogView.active .cat-ic{height:130px}
+  #catalogView.active .cat-wa{right:max(16px,calc(50% - 550px + 16px))}
+}
+</style>
 </head>
 <body class="v2"> <!-- code101: v1 dihapus, v2 permanen -->
 <style>
@@ -1265,8 +1327,9 @@ setTimeout(function(){try{hideSplash()}catch(e){}},8000);
   <div id="catDetail"></div>
   <div id="catFloatBar">
   <div id="catBar" onclick="openCatCart()"><div><div style="font-size:12px;opacity:.85" id="catCount">0 item</div><div class="t" id="catTotal">Rp 0</div></div><div style="font-size:24px">🛒 ›</div></div>
-  <div id="catTestiWidget" style="display:none"></div>
   </div>
+  <!-- code116: testi jadi seksi statis di alur halaman (di bawah produk, sebelum footer) -->
+  <div id="catTestiWidget" style="display:none"></div>
   <div class="cat-foot" id="catFoot"></div>
   <a id="catWa" class="cat-wa" target="_blank"><span class="cat-wa-circle"><svg fill="#ffffff" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span></a>
   <div id="catCartBack" class="cat-cart-back" onclick="closeCatCart()"></div>
@@ -2085,7 +2148,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 const LS={get(k,d){try{const v=localStorage.getItem('wapp3_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('wapp3_'+k,JSON.stringify(v))}catch(e){}},del(k){localStorage.removeItem('wapp3_'+k)}};
 
 /* ================= v7.2: BAHASA, FLOAT BAR, BACK ================= */
-const APP_VERSION_CODE=115;
+const APP_VERSION_CODE=116;
 const TURNSTILE_SITEKEY='0x4AAAAAAGZ77HfOHHT-OD8m';/* Turnstile widget MyLapak v3 (dipakai juga V2) — hostname mylapak.web.app SUDAH ditambahkan user ke widget ini (1 Des 2026), key aktif di dua domain. Bila widget error domain-not-allowed (110200) berarti origin tidak di-allowlist (mis. APK) — 3 lapisan pendukung tetap jalan. JANGAN taruh Secret Key di sini. */const APP_VERSION_NAME='2.0.3-beta';const FB_API_KEY='AIzaSyCEnJ3GoapTR6zSeUf1FSemYjex5LRcEp8';let LANG=LS.get('lang','id');if(LANG!=='id'&&LANG!=='en')LANG='id';
 const L={id:{
 nav_dashboard:'Beranda',nav_kasir:'Pesanan',nav_produk:'Produk',nav_laporan:'Laporan',nav_ownerdash:'Dashboard',nav_pengaturan:'Pengaturan',online_label:'Order Online',
@@ -2293,6 +2356,8 @@ cat_no_testi:'💬 Belum ada testimoni — jadilah yang pertama!',
 cat_testi_invite:'Ceritakan pengalaman belanja di toko ini.',
 cat_ordered:'✓ Sudah order',
 cat_testi_word:'Testimoni',
+cat_testi_show_all:'Lihat semua testimoni',
+cat_testi_show_less:'Tampilkan lebih sedikit',
 cat_testi_from:'dari',
 cat_hide:'🙈 Sembunyikan',
 cat_form_name:'Nama kamu',
@@ -2564,6 +2629,8 @@ cat_no_testi:'💬 No testimonials yet — be the first!',
 cat_testi_invite:'Tell us about your shopping experience at this store.',
 cat_ordered:'✓ Ordered',
 cat_testi_word:'Testimonial',
+cat_testi_show_all:'Show all testimonials',
+cat_testi_show_less:'Show fewer',
 cat_testi_from:'of',
 cat_hide:'🙈 Hide',
 cat_form_name:'Your name',
@@ -2720,6 +2787,7 @@ function showLock(){
   document.getElementById('wizardScreen').style.display='none';
   document.getElementById('app').style.display='none';
   document.getElementById('catalogView').style.display='none';
+  document.body.classList.remove('cat-mode');
   document.getElementById('lockScreen').style.display='flex';
   document.getElementById('pinMsg').textContent='';
   const inp=document.getElementById('pinInput');inp.value='';setTimeout(()=>inp.focus(),50);
@@ -8606,14 +8674,24 @@ var qrcode = function() {
     return qrcode;
 }));
 /* ================= KATALOG PUBLIK ================= */
-let CAT={cfg:null,shopId:null,code:null,products:[],shop:{},cart:{},cat:'Semua',hemat:false}; let catTestiList=[],catTestiIx=0,catTestiTimer=null,catTestiHidden=false,catTestiFormOpen=false,catTestiLoaded=false;
-var _catFloatPad=-1;function catFloatBarUpdate(){var bar=document.getElementById('catFloatBar');if(!bar)return;var cb=document.getElementById('catBar'),tw=document.getElementById('catTestiWidget');var cbShow=!!(cb&&cb.classList.contains('show'));var twShow=!!(tw&&tw.style.display!=='none');var show=cbShow||twShow;bar.style.display=show?'block':'none';var hb=document.getElementById('catHolidayBar');var hbH=(hb&&hb.offsetHeight>0)?hb.offsetHeight:0;bar.style.bottom=hbH+'px';var h=show?bar.offsetHeight:0;var pad=h+hbH+10;if(pad!==_catFloatPad){_catFloatPad=pad;var cv=document.getElementById('catalogView');if(cv)cv.style.paddingBottom=pad+'px';}var wa=document.getElementById('catWa');if(wa)wa.style.bottom=(show?pad:14)+'px';} function catTestiPlace(){catFloatBarUpdate();} function catWaPlace(){catFloatBarUpdate();} var _catWaPlaceRaf=0;window.addEventListener('scroll',function(){if(_catWaPlaceRaf)return;_catWaPlaceRaf=requestAnimationFrame(function(){_catWaPlaceRaf=0;try{catWaPlace()}catch(e){}})},{passive:true});window.addEventListener('resize',function(){try{catWaPlace()}catch(e){}});
+let CAT={cfg:null,shopId:null,code:null,products:[],shop:{},cart:{},cat:'Semua',hemat:false}; let catTestiList=[],catTestiIx=0,catTestiTimer=null,catTestiHidden=false,catTestiFormOpen=false,catTestiLoaded=false,catTestiShowAll=false;
+var _catFloatPad=-1;function catFloatBarUpdate(){var bar=document.getElementById('catFloatBar');if(!bar)return;var cb=document.getElementById('catBar');/*DRAFT code116: testi statis, widget tidak lagi memengaruhi bar*/var cbShow=!!(cb&&cb.classList.contains('show'));var show=cbShow;bar.style.display=show?'block':'none';var hb=document.getElementById('catHolidayBar');var hbH=(hb&&hb.offsetHeight>0)?hb.offsetHeight:0;bar.style.bottom=hbH+'px';var h=show?bar.offsetHeight:0;var pad=h+hbH+10;if(pad!==_catFloatPad){_catFloatPad=pad;var cv=document.getElementById('catalogView');if(cv)cv.style.paddingBottom=pad+'px';}var wa=document.getElementById('catWa');if(wa)wa.style.bottom=(show?pad:14)+'px';} function catTestiPlace(){catFloatBarUpdate();} function catWaPlace(){catFloatBarUpdate();} var _catWaPlaceRaf=0;window.addEventListener('scroll',function(){if(_catWaPlaceRaf)return;_catWaPlaceRaf=requestAnimationFrame(function(){_catWaPlaceRaf=0;try{catWaPlace()}catch(e){}})},{passive:true});window.addEventListener('resize',function(){try{catWaPlace()}catch(e){}});
 async function catTestiInit(){if(catTestiLoaded)return;catTestiLoaded=true;try{var snap=await CAT.db.collection('shops').doc(CAT.shopId).collection('testimonials').where('approved','==',true).orderBy('createdAt','desc').limit(50).get();catTestiList=[];snap.forEach(function(d){var t=d.data();t.id=d.id;catTestiList.push(t);});}catch(e){catTestiList=[];}catTestiShow();}
 function catTestiShow(){var w=document.getElementById('catTestiWidget');if(!w)return;w.style.display='block';catTestiRender();catTestiPlace();}
-function catTestiRender(){var w=document.getElementById('catTestiWidget');if(!w)return;var card='',btns='';if(catTestiHidden){btns='<button class="btn btn-green btn-sm" onclick="catTestiFormToggle()">'+tr('cat_write_testi')+'</button><button class="btn btn-outline btn-sm" onclick="catTestiToggleHide()">'+tr('cat_show_testi')+'</button>';}else{if(!catTestiList.length){card='<div class="catTestiCard" style="background:#fff;color:#111827;border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:8px"><div style="font-weight:800;font-size:14px">'+tr('cat_no_testi')+'</div><div style="font-size:12px;color:#6b7280">'+tr('cat_testi_invite')+'</div></div>';}else{var t=catTestiList[catTestiIx%catTestiList.length];card='<div class="catTestiCard" style="background:#fff;color:#111827;border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:8px"><div style="font-size:13px;line-height:1.45">'+esc(t.text||'')+'</div><div style="font-size:12px;color:#6b7280;margin-top:6px">— '+esc(t.name||tr('cat_customer'))+(t.orderNo?' <span style="background:#dcfce7;color:#166534;font-weight:700;padding:1px 7px;border-radius:99px">'+tr('cat_ordered')+'</span>':'')+' · '+tr('cat_testi_word')+' '+(catTestiIx%catTestiList.length+1)+' '+tr('cat_testi_from')+' '+catTestiList.length+'</div></div>';}btns='<button class="btn btn-green btn-sm" onclick="catTestiFormToggle()">'+tr('cat_write_testi')+'</button><button class="btn btn-outline btn-sm" onclick="catTestiToggleHide()">'+tr('cat_hide')+'</button>';}
+/* DRAFT code116 — testi jadi SEKSI STATIS (user 1 Des 03:16): render SEMUA testimoni
+   sekaligus sebagai grid kartu di bawah produk (sebelum footer), tanpa rotasi dan
+   tanpa .catTestiFloat. Gaya kartu .catTestiCard dipertahankan. */
+function catTestiRender(){var w=document.getElementById('catTestiWidget');if(!w)return;var btns='';
+if(catTestiHidden){btns='<button class="btn btn-green btn-sm" onclick="catTestiFormToggle()">'+tr('cat_write_testi')+'</button><button class="btn btn-outline btn-sm" onclick="catTestiToggleHide()">'+tr('cat_show_testi')+'</button>';
+w.innerHTML='<div class="catTestiSec"><h3>💬 '+tr('cat_testi_word')+'</h3><div style="display:flex;gap:8px;justify-content:center">'+btns+'</div></div>';catTestiPlace();return;}
+var cards='';
+if(!catTestiList.length){cards='<div class="catTestiCard" style="background:#fff;color:#111827;border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:8px"><div style="font-weight:800;font-size:14px">'+tr('cat_no_testi')+'</div><div style="font-size:12px;color:#6b7280">'+tr('cat_testi_invite')+'</div></div>';}
+else{var shown=catTestiShowAll?catTestiList:catTestiList.slice(0,6);for(var i=0;i<shown.length;i++){var t=shown[i];cards+='<div class="catTestiCard" style="background:#fff;color:#111827;border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:8px"><div style="font-size:13px;line-height:1.45">'+esc(t.text||'')+'</div><div style="font-size:12px;color:#6b7280;margin-top:6px">— '+esc(t.name||tr('cat_customer'))+(t.orderNo?' <span style="background:#dcfce7;color:#166534;font-weight:700;padding:1px 7px;border-radius:99px">'+tr('cat_ordered')+'</span>':'')+'</div></div>';}}
+btns='<button class="btn btn-green btn-sm" onclick="catTestiFormToggle()">'+tr('cat_write_testi')+'</button>'+(catTestiList.length>6?'<button class="btn btn-outline btn-sm" onclick="catTestiToggleAll()">'+tr(catTestiShowAll?'cat_testi_show_less':'cat_testi_show_all')+'</button>':'')+'<button class="btn btn-outline btn-sm" onclick="catTestiToggleHide()">'+tr('cat_hide')+'</button>';
 var form='';if(catTestiFormOpen){form='<div style="background:#fff;color:#111827;border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:8px"><div style="font-weight:800;margin-bottom:8px">'+tr('cat_write_testi')+'</div><input id="catTestiName" placeholder="'+tr('cat_form_name')+'" style="width:100%;padding:10px;border:1.5px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><textarea id="catTestiText" placeholder="'+tr('cat_form_testi')+'" maxlength="200" rows="3" style="width:100%;padding:10px;border:1.5px solid #e5e7eb;border-radius:10px;margin-bottom:8px"></textarea><input id="catTestiOrder" placeholder="'+tr('cat_form_order')+'" style="width:100%;padding:10px;border:1.5px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div class="rowbtns"><button class="btn btn-green" onclick="catTestiSubmit()">'+tr('cat_send')+'</button><button class="btn btn-outline" onclick="catTestiFormToggle()">'+tr('cat_cancel')+'</button></div></div>';}
-w.innerHTML='<div class="catTestiFloat">'+card+form+'</div><div style="display:flex;gap:8px;justify-content:center">'+btns+'</div>';catTestiPlace();catWaPlace();catTestiArm();}
-function catTestiArm(){if(catTestiTimer)clearInterval(catTestiTimer);catTestiTimer=null;if(catTestiHidden||catTestiFormOpen||catTestiList.length<2)return;catTestiTimer=setInterval(function(){catTestiIx++;catTestiRender();},5000);}
+w.innerHTML='<div class="catTestiSec"><h3>💬 '+tr('cat_testi_word')+'</h3><div class="catTestiGrid">'+cards+'</div>'+form+'<div style="display:flex;gap:8px;justify-content:center">'+btns+'</div></div>';catTestiPlace();}
+function catTestiArm(){/* DRAFT code116: seksi statis tidak dirotasi */if(catTestiTimer){clearInterval(catTestiTimer);catTestiTimer=null;}}
+function catTestiToggleAll(){catTestiShowAll=!catTestiShowAll;catTestiRender();}
 function catTestiToggleHide(){catTestiHidden=!catTestiHidden;catTestiRender();catFloatBarUpdate();}
 function catTestiFormToggle(){catTestiFormOpen=!catTestiFormOpen;catTestiRender();catFloatBarUpdate();}
 let catAdsList=[],catAdsIx=0,catAdsTimer=null;
@@ -8672,6 +8750,7 @@ async function catAppCheckInit(){
 }
 async function initCatalog(code,cfgB64,itemId){
   document.getElementById('catalogView').classList.add('active');
+  document.body.classList.add('cat-mode');
   catApplyShopTheme();
   try{
     CAT.cfg=cfgB64?JSON.parse(atob(cfgB64)):fbConfig();
@@ -8726,7 +8805,7 @@ function renderCatalog(){
       const items=CAT.products.filter(function(p){return p.stock>0&&(p.category||'Lainnya')===c});
       if(!items.length)return;
       const cn=c==='Lainnya'?tr('cat_other'):c;
-      html+='<div class="cat-sec"><div class="cat-sec-head"><h3>'+esc(cn)+'</h3>'+(items.length>3?'<a onclick="CAT.cat=\''+esc(c)+'\';renderCatalog()">'+tr('cat_see_all')+' ›</a>':'')+'</div><div class="cat-sec-row">'+items.slice(0,3).map(cardHtml).join('')+'</div></div>';
+      html+='<div class="cat-sec"><div class="cat-sec-head"><h3>'+esc(cn)+'</h3>'+(items.length>4?'<a onclick="CAT.cat=\''+esc(c)+'\';renderCatalog()">'+tr('cat_see_all')+' ›</a>':'')+'</div><div class="cat-sec-row">'+items.slice(0,4).map(cardHtml).join('')+'</div></div>';
     });
     grid.innerHTML=html||'<div class="empty" style="grid-column:1/-1"><div class="ic">📦</div>'+tr('cat_no_items')+'</div>';
   }else{
