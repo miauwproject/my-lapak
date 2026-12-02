@@ -1,17 +1,1 @@
-{
-  "hosting": [
-    {
-      "site": "mylapak",
-      "public": ".",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "firestore.rules"],
-      "headers": [
-        {
-          "source": "/version.json",
-          "headers": [
-            {"key": "Access-Control-Allow-Origin", "value": "*"}
-          ]
-        }
-      ]
-    }
-  ]
-}
+{"hosting": [{"headers": [{"headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}], "source": "/version.json"}], "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "firestore.rules"], "public": ".", "rewrites": [{"destination": "/website/index.html", "source": "/website"}, {"destination": "/daftar.html", "source": "/register"}, {"destination": "/index.html", "source": "/application"}], "site": "mylapak"}]}
