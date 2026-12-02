@@ -185,6 +185,9 @@ aside{position:sticky;top:20px}
 .btn-google:disabled{opacity:.6;cursor:not-allowed}
 .btn-google svg{width:20px;height:20px}
 .auth-err{margin-top:14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px 12px;font-size:13.5px;text-align:left}
+.pair-digits{display:flex;gap:8px;justify-content:center;margin:18px 0 4px}
+.pair-digits input{width:44px;height:52px;text-align:center;font-size:24px;font-weight:800;border:2px solid #cbd5e1;border-radius:10px;color:#0f2440}
+.pair-digits input:focus{border-color:#0ea5e9;outline:none}
 .auth-foot{margin-top:18px;font-size:12px;color:#94a3b8}
 .spinner{width:34px;height:34px;margin:0 auto 14px;border:3px solid #dbeafe;border-top-color:#0284c7;border-radius:50%;animation:spin 0.8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -237,6 +240,25 @@ aside{position:sticky;top:20px}
     <h1>Akses ditolak</h1>
     <p id="deniedText">Akses ditolak untuk role kamu.</p>
     <button class="btn-google" id="btnLogoutDenied" type="button">Keluar</button>
+  </div>
+</div>
+
+<div class="screen" id="screenPair" style="display:none">
+  <div class="auth-card">
+    <h1>Hubungkan Browser</h1>
+    <p>Masukkan kode 6 digit dari aplikasi My Lapak di HP Owner (Pengaturan &gt; Perangkat Terdaftar &gt; Hubungkan Browser). Kode berlaku 10 menit, sekali pakai.</p>
+    <div class="pair-digits" id="pairDigits">
+      <input type="text" inputmode="numeric" maxlength="1" class="pair-digit" data-i="0" autocomplete="off">
+      <input type="text" inputmode="numeric" maxlength="1" class="pair-digit" data-i="1" autocomplete="off">
+      <input type="text" inputmode="numeric" maxlength="1" class="pair-digit" data-i="2" autocomplete="off">
+      <input type="text" inputmode="numeric" maxlength="1" class="pair-digit" data-i="3" autocomplete="off">
+      <input type="text" inputmode="numeric" maxlength="1" class="pair-digit" data-i="4" autocomplete="off">
+      <input type="text" inputmode="numeric" maxlength="1" class="pair-digit" data-i="5" autocomplete="off">
+    </div>
+    <button class="btn-google" id="btnPairSubmit" type="button">Hubungkan</button>
+    <div class="auth-err" id="pairError" style="display:none"></div>
+    <div class="auth-foot">Sesi browser nempel sampai logout / dicabut Owner dari daftar perangkat.</div>
+    <button class="btn-google" id="btnLogoutPair" type="button" style="margin-top:10px;background:#f1f5f9">Keluar</button>
   </div>
 </div>
 
@@ -544,7 +566,7 @@ function renderCustomer(box, snap){
 
 /* ---------- mode customer: tanpa login, tanpa Firebase ---------- */
 if (isCustomer){
-  ["screenLoading","screenLogin","screenNoShop","screenDenied"].forEach(function(id){
+  ["screenLoading","screenLogin","screenNoShop","screenDenied","screenPair"].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
@@ -610,7 +632,7 @@ checkLock();
 
 /* ---------- layar ---------- */
 function showScreen(name){
-  ["screenLoading","screenLogin","screenNoShop","screenDenied"].forEach(function(id){
+  ["screenLoading","screenLogin","screenNoShop","screenDenied","screenPair"].forEach(function(id){
     var el = document.getElementById(id);
     if (el) el.style.display = (id === name) ? "flex" : "none";
   });
@@ -678,6 +700,66 @@ function applyShopLogo(){
     el.parentNode.replaceChild(img, el);
   }
 }
+/* ---------- pairing kasir web (code117): kode 6 digit dari HP owner ---------- */
+var PAIR_LS_KEY = "miauw-kasir-pair-v1";
+function pairSessionGet(){ try { var raw = localStorage.getItem(PAIR_LS_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+function pairSessionSet(s){ try { if (s) localStorage.setItem(PAIR_LS_KEY, JSON.stringify(s)); else localStorage.removeItem(PAIR_LS_KEY); } catch (e) {} }
+function pairWebDeviceId(){ try { var id = localStorage.getItem("ml_device_id_v1"); if (!id){ id = "web-" + Math.random().toString(36).slice(2,10) + "-" + Date.now().toString(36); localStorage.setItem("ml_device_id_v1", id); } return id; } catch (e) { return "web-" + Math.random().toString(36).slice(2,10) + "-" + Date.now().toString(36); } }
+async function checkPairing(){
+  var s = pairSessionGet();
+  if (!s || s.shopId !== SHOP_ID || !s.deviceId) return false;
+  try {
+    var ls = await FBDb.collection("licensedShops").doc(SHOP_ID).get();
+    var code = ls.exists ? ((ls.data() || {}).licenseCode || "") : "";
+    if (!code) return false;
+    var dd = await FBDb.collection("licenses").doc(code).collection("devices").doc(s.deviceId).get();
+    if (!dd.exists) return false;
+    var d = dd.data() || {};
+    if (d.active === false) return false;
+    return true;
+  } catch (e) { return true; } /* gagal verifikasi (mis. offline sesaat): jangan blokir — produk tetap gagal dimuat bila benar-benar offline */
+}
+function pairError(msg){ var el = $("#pairError"); if (!el) return; if (msg){ el.textContent = msg; el.style.display = "block"; } else { el.textContent = ""; el.style.display = "none"; } }
+function pairCodeValue(){ var v = ""; var inputs = document.querySelectorAll("#pairDigits .pair-digit"); for (var i = 0; i < inputs.length; i++) v += (inputs[i].value || "").replace(/\D/g, ""); return v; }
+async function submitPairCode(){
+  pairError("");
+  var code = pairCodeValue();
+  if (code.length !== 6){ pairError("Masukkan 6 digit kode dari HP."); return; }
+  var btn = $("#btnPairSubmit"); if (btn) btn.disabled = true;
+  try {
+    var ref = FBDb.collection("shops").doc(SHOP_ID).collection("pairCodes").doc(code);
+    var webId = pairWebDeviceId();
+    var claimed = await FBDb.runTransaction(async function(tx){
+      var snap = await tx.get(ref);
+      if (!snap.exists) throw new Error("Kode tidak ditemukan — periksa lagi kodenya.");
+      var d = snap.data() || {};
+      if (d.used === true) throw new Error("Kode sudah dipakai — minta kode baru dari HP.");
+      if (d.shopId && d.shopId !== SHOP_ID) throw new Error("Kode bukan untuk toko ini.");
+      if (d.expiresAt && Date.parse(d.expiresAt) < Date.now()) throw new Error("Kode kedaluwarsa — minta kode baru dari HP.");
+      tx.update(ref, {used: true, usedAt: new Date().toISOString(), usedByDeviceId: webId, usedByName: CUR_USER ? CUR_USER.name : ""});
+      return d;
+    });
+    /* buat/refresh dok perangkat web (pairedTo = HP owner) */
+    var licCode = "";
+    try { var ls2 = await FBDb.collection("licensedShops").doc(SHOP_ID).get(); if (ls2.exists) licCode = ((ls2.data() || {}).licenseCode || ""); } catch (e) {}
+    if (licCode){
+      var devRef = FBDb.collection("licenses").doc(licCode).collection("devices").doc(webId);
+      var now = new Date().toISOString();
+      var ex = null; try { ex = await devRef.get(); } catch (e) {}
+      if (ex && ex.exists){
+        /* update hanya field mutable yang diizinkan rules v141 (pairedTo tidak bisa ditambah ke dok lama — ikatan tetap tercatat di dok pairCodes + sesi) */
+        await devRef.update({lastSeen: now, appVersion: "kasir-web", userUid: CUR_USER ? CUR_USER.uid : "", userName: CUR_USER ? CUR_USER.name : "", role: CUR_ROLE || ""});
+      } else {
+        await devRef.set({deviceId: webId, model: "", platform: "web", osVersion: "", appVersion: "kasir-web", firstSeen: now, lastSeen: now, userUid: CUR_USER ? CUR_USER.uid : "", userName: CUR_USER ? CUR_USER.name : "", role: CUR_ROLE || "", active: true, source: "web", pairedTo: claimed.deviceId || "", isDeveloper: false});
+      }
+    }
+    pairSessionSet({shopId: SHOP_ID, codeId: code, deviceId: webId, pairedTo: claimed.deviceId || "", pairedAt: new Date().toISOString()});
+    await loadProducts();
+    enterPOS();
+  } catch (e){
+    pairError((e && e.message) || String(e));
+  } finally { if (btn) btn.disabled = false; }
+}
 async function handleLogin(u){
   CUR_USER = {uid:u.uid, name:u.displayName || (u.email ? u.email.split("@")[0] : "Pengguna"), email:u.email || "", photo:u.photoURL || ""};
   showScreen("screenLoading");
@@ -715,6 +797,7 @@ async function handleLogin(u){
     var _isOwner = (role === "owner") || (sdata.ownerId && sdata.ownerId === u.uid) || (sdata.ownerEmail && CUR_USER.email && String(sdata.ownerEmail).toLowerCase() === String(CUR_USER.email).toLowerCase());
     if (_isOwner) CUR_ROLE = "owner";
     renderProfile();
+    if (!(await checkPairing())){ showScreen("screenPair"); pairError(""); return; }
     await loadProducts();
     enterPOS();
   } catch (e){
@@ -1089,11 +1172,29 @@ $("#btnGoogleLogin").addEventListener("click", async function(){
 });
 function doLogout(){
   try { if (FBAuth && FBAuth.signOut) FBAuth.signOut(); } catch (e) {}
+  pairSessionSet(null);
   showScreen("screenLogin");
   var btn = $("#btnGoogleLogin"); if (btn) btn.disabled = false;
 }
 var _lo1 = $("#btnLogoutNoShop"); if (_lo1) _lo1.addEventListener("click", doLogout);
 var _lo2 = $("#btnLogoutDenied"); if (_lo2) _lo2.addEventListener("click", doLogout);
+/* ---------- pairing: input 6 kotak ---------- */
+(function(){
+  var inputs = document.querySelectorAll("#pairDigits .pair-digit");
+  if (!inputs.length) return;
+  inputs.forEach(function(inp, i){
+    inp.addEventListener("input", function(){
+      inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
+      if (inp.value && i < inputs.length - 1) inputs[i + 1].focus();
+    });
+    inp.addEventListener("keydown", function(e){
+      if (e.key === "Backspace" && !inp.value && i > 0) inputs[i - 1].focus();
+      if (e.key === "Enter") submitPairCode();
+    });
+  });
+  var b = $("#btnPairSubmit"); if (b) b.addEventListener("click", submitPairCode);
+  var bl = $("#btnLogoutPair"); if (bl) bl.addEventListener("click", doLogout);
+})();
 
 /* ---------- boot kasir ---------- */
 showScreen("screenLoading");
