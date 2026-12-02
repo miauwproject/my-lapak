@@ -74,6 +74,16 @@ body.ro .product-card{opacity:.55;cursor:not-allowed}
 .method{display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 6px;border:1.5px solid #d7e0ea;background:#fff;border-radius:12px;cursor:pointer;font:inherit;font-weight:700;font-size:14px;color:#334155}
 .method svg{width:22px;height:22px;color:#0284c7}
 .method.sel{border-color:#0ea5e9;background:#f0f9ff;color:#0369a1}
+.order-type{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#onlineBox{margin-top:6px}
+#onlineBox label{display:block;font-size:13px;color:#64748b;margin-bottom:6px;margin-top:10px}
+#onlineBox input,#onlineBox select,#onlineBox textarea{width:100%;padding:11px 12px;border:1px solid #d7e0ea;border-radius:10px;font:inherit;font-size:15px;outline:none;background:#fff;box-sizing:border-box}
+#onlineBox input:focus,#onlineBox select:focus,#onlineBox textarea:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+.ship-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ship-chip{display:flex;align-items:center;justify-content:center;padding:11px 6px;border:1.5px solid #d7e0ea;background:#fff;border-radius:10px;cursor:pointer;font:inherit;font-weight:700;font-size:14px;color:#334155}
+.ship-chip.sel{border-color:#0ea5e9;background:#f0f9ff;color:#0369a1}
+.ongkir-row{display:flex;justify-content:space-between;font-size:14px;color:#64748b;padding-top:8px}
+.ongkir-row b{color:#0f2440}
 #cashBox{margin-top:14px}
 #cashBox label{display:block;font-size:13px;color:#64748b;margin-bottom:6px}
 #qrisBox{margin-top:14px;text-align:center}
@@ -265,14 +275,31 @@ aside{position:sticky;top:20px}
           <div class="cart-head"><h2>Keranjang</h2><span class="count" id="cartCount">0 item</span><button id="btnClear" type="button">Bersihkan</button></div>
           <div id="cartList"></div>
           <div class="total-row"><span>Total</span><b id="cartTotal">Rp 0</b></div>
+          <div class="ongkir-row" id="ongkirRow" style="display:none"><span>Ongkir</span><b id="ongkirVal">Rp 0</b></div>
           <div class="buyer">
             <div><label for="buyerName">Nama pembeli (opsional)</label><input id="buyerName" type="text" placeholder="Kosong = walk-in" autocomplete="off"></div>
             <div><label for="buyerPhone">No. HP (opsional)</label><input id="buyerPhone" type="tel" placeholder="08xxxxxxxxxx" autocomplete="off"></div>
+          </div>
+          <div class="order-type">
+            <button class="method" type="button" data-otype="biasa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Order Biasa</span></button>
+            <button class="method" type="button" data-otype="online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="13" height="10" rx="1"/><path d="M14 9h4l3 3v4h-7V9Z"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>Order Online</span></button>
+          </div>
+          <div id="onlineBox" style="display:none">
+            <div><label for="buyerAddress">Alamat antar *</label><textarea id="buyerAddress" rows="2" placeholder="Jalan, nomor rumah, RT/RW" autocomplete="off"></textarea></div>
+            <div><label for="buyerPatokan">Patokan (opsional)</label><input id="buyerPatokan" type="text" placeholder="cth: depan Indomaret" autocomplete="off"></div>
+            <div><label>Pengiriman</label><div class="ship-row">
+              <button class="ship-chip sel" type="button" data-ship="toko">Kurir Toko</button>
+              <button class="ship-chip" type="button" data-ship="ekspedisi">Ekspedisi</button>
+            </div></div>
+            <div id="expWrap" style="display:none"><label for="expSelect">Ekspedisi</label><select id="expSelect"></select></div>
+            <div><label for="ongkirInput">Ongkir (Rp)</label><input id="ongkirInput" type="number" inputmode="numeric" min="0" value="0"></div>
+            <div><label for="orderNote">Catatan (opsional)</label><input id="orderNote" type="text" placeholder="cth: pedas sedang" autocomplete="off"></div>
           </div>
           <div class="pay-methods">
             <button class="method" type="button" data-method="tunai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg><span>Tunai</span></button>
             <button class="method" type="button" data-method="qris"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M21 14v.01M14 21v.01M21 21v.01"/></svg><span>QRIS</span></button>
             <button class="method" type="button" data-method="transfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Transfer</span></button>
+            <button class="method" type="button" data-method="cod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg><span>COD</span></button>
           </div>
           <div id="qrisBox" style="display:none">
             <img id="qrisImg" alt="Kode QRIS toko" style="display:none">
@@ -373,7 +400,8 @@ var ICONS = {
 };
 var PILL = {"Selamat datang":"pill-welcome","Belanja":"pill-shopping","Pembayaran":"pill-paying","Terima kasih!":"pill-thanks","Menunggu kasir...":"pill-waiting"};
 var SUB = {"Selamat datang":"Belanjaan Anda akan tampil di sini.","Belanja":"Periksa kembali item belanja Anda.","Pembayaran":"Silakan selesaikan pembayaran Anda.","Terima kasih!":"Terima kasih sudah berbelanja.","Menunggu kasir...":"Layar customer siap \u2014 menunggu transaksi dari kasir."};
-var METHOD_LABEL = {tunai:"Tunai",qris:"QRIS",transfer:"Transfer"};
+var METHOD_LABEL = {tunai:"Tunai",qris:"QRIS",transfer:"Transfer",cod:"COD"};
+var EXPEDISI_NAMES = {jne:"JNE",jnt:"J&T Express",sicepat:"SiCepat",ninja:"Ninja Xpress",anteraja:"AnterAja",pos:"POS Indonesia",spx:"Shopee Express",paxel:"Paxel",gosend:"GoSend",grab:"GrabExpress"};
 
 function $(s){ return document.querySelector(s); }
 function fmt(n){ return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
@@ -388,6 +416,8 @@ function cashNum(){ return parseInt(String(cash).replace(/\D/g, ""), 10) || 0; }
 var PRODUCTS = [];
 var cart = {};
 var method = null;
+var orderType = "biasa";
+var shipMode = "toko";
 var cash = "";
 var paid = null;
 var query = "";
@@ -396,6 +426,7 @@ var SHOP_NAME = "";
 var SHOP_LOGO = "";
 var SHOP_QRIS = "";
 var SHOP_BANKS = [];
+var SHOP_EXPEDISI = [];
 var SHOP_ROLE_PERMS = null;
 var CUR_USER = null;
 var CUR_ROLE = "kasir";
@@ -422,7 +453,7 @@ function statusNow(){
   return "Selamat datang";
 }
 function snapshot(){
-  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : cartTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || "", qris: (!paid && method === "qris" && SHOP_QRIS) ? SHOP_QRIS : "", payMethod: (!paid && method) ? method : "", payBanks: (!paid && method === "transfer") ? SHOP_BANKS : [], cashPaid: (!paid && method === "tunai") ? cashNum() : (paid && paid.method === "tunai" ? paid.total + (paid.change || 0) : 0), change: (!paid && method === "tunai") ? Math.max(0, cashNum() - cartTotal()) : (paid && paid.method === "tunai" ? (paid.change || 0) : 0)};
+  return {status:statusNow(), items: paid ? paid.items : cartItems(), total: paid ? paid.total : grandTotal(), shopName: SHOP_NAME || "", shopLogo: SHOP_LOGO || "", qris: (!paid && method === "qris" && SHOP_QRIS) ? SHOP_QRIS : "", payMethod: (!paid && method) ? method : "", payBanks: (!paid && method === "transfer") ? SHOP_BANKS : [], cashPaid: (!paid && method === "tunai") ? cashNum() : (paid && paid.method === "tunai" ? paid.total + (paid.change || 0) : 0), change: (!paid && method === "tunai") ? Math.max(0, cashNum() - cartTotal()) : (paid && paid.method === "tunai" ? (paid.change || 0) : 0)};
 }
 function publish(){
   if (isCustomer) return;
@@ -668,6 +699,8 @@ async function handleLogin(u){
     SHOP_LOGO = (sdata.logo && String(sdata.logo).length > 10) ? sdata.logo : "";
     SHOP_QRIS = (sdata.qris && String(sdata.qris).length > 10) ? sdata.qris : "";
     SHOP_BANKS = Array.isArray(privData.payBanks) ? privData.payBanks.filter(function(b){ return b && (b.bank || b.no); }) : (Array.isArray(sdata.payBanks) ? sdata.payBanks.filter(function(b){ return b && (b.bank || b.no); }) : []);
+    SHOP_EXPEDISI = Array.isArray(sdata.expedisi) ? sdata.expedisi.filter(function(x){ return x && EXPEDISI_NAMES[x]; }) : [];
+    fillExpSelect();
     applyShopLogo();
     SHOP_ROLE_PERMS = sdata.rolePerms || (sdata.settings && sdata.settings.rolePerms) || null;
     if (!canOrder(role, CUR_USER.email)){
@@ -736,15 +769,41 @@ function updateChange(){
   var el = $("#changeVal");
   if (el) el.textContent = fmt(Math.max(0, cashNum() - cartTotal()));
 }
+function ongkirNum(){ var el = $("#ongkirInput"); var v = el ? parseInt(String(el.value).replace(/\D/g, ""), 10) : 0; return (isNaN(v) || v < 0) ? 0 : v; }
+function grandTotal(){ return cartTotal() + (orderType === "online" ? ongkirNum() : 0); }
+function fillExpSelect(){
+  var sel = $("#expSelect");
+  if (!sel) return;
+  var list = SHOP_EXPEDISI.length ? SHOP_EXPEDISI : Object.keys(EXPEDISI_NAMES);
+  sel.innerHTML = list.map(function(id){ return '<option value="' + esc(id) + '">' + esc(EXPEDISI_NAMES[id] || id) + '</option>'; }).join("");
+}
+function setOrderType(t){
+  if (orderType === t) return;
+  orderType = t;
+  method = null;
+  renderAll();
+}
+function setShipMode(m){
+  shipMode = m;
+  var w = $("#expWrap");
+  if (w) w.style.display = m === "ekspedisi" ? "block" : "none";
+  document.querySelectorAll(".ship-chip").forEach(function(b){ b.classList.toggle("sel", b.dataset.ship === m); });
+}
 function refreshPay(){
   var btn = $("#btnPay");
   if (!btn) return;
   var items = cartItems();
+  var gt = grandTotal();
   var noCash = (method === "tunai") && (cashNum() < cartTotal());
-  btn.disabled = processing || !isActiveTab || !items.length || noCash;
-  btn.textContent = items.length ? "Bayar \u2022 " + fmt(cartTotal()) : "Bayar";
+  var onlineBad = orderType === "online" && items.length && (!($("#buyerName") && $("#buyerName").value.trim()) || !($("#buyerPhone") && $("#buyerPhone").value.trim()) || !($("#buyerAddress") && $("#buyerAddress").value.trim()));
+  btn.disabled = processing || !isActiveTab || !items.length || noCash || onlineBad;
+  btn.textContent = items.length ? ((orderType === "online" ? "Buat Order Online \u2022 " : "Bayar \u2022 ") + fmt(gt)) : (orderType === "online" ? "Buat Order Online" : "Bayar");
   var hint = $("#payHint");
-  if (hint) hint.style.display = (method === "tunai" && items.length && cashNum() < cartTotal()) ? "block" : "none";
+  if (hint){
+    if (onlineBad){ hint.textContent = "Lengkapi nama, HP, dan alamat untuk order online."; hint.style.display = "block"; }
+    else if (method === "tunai" && items.length && cashNum() < cartTotal()){ hint.textContent = "Uang tunai kurang dari total."; hint.style.display = "block"; }
+    else hint.style.display = "none";
+  }
 }
 function setCash(v, el){
   cash = String(v);
@@ -769,9 +828,19 @@ function renderCart(){
       + '<button type="button" class="icon-btn" data-act="del" aria-label="Hapus">' + ICONS.trash + '</button>'
       + '</div>';
   }).join("") : '<div class="ci-empty">Keranjang masih kosong &mdash; ketuk produk untuk menambah.</div>';
-  var ct = $("#cartTotal"); if (ct) ct.textContent = fmt(cartTotal());
+  var ct = $("#cartTotal"); if (ct) ct.textContent = fmt(grandTotal());
+  var orw = $("#ongkirRow"); if (orw) orw.style.display = (orderType === "online" && ongkirNum() > 0) ? "flex" : "none";
+  var ov = $("#ongkirVal"); if (ov) ov.textContent = fmt(ongkirNum());
+  var ob = $("#onlineBox"); if (ob) ob.style.display = orderType === "online" ? "block" : "none";
+  document.querySelectorAll("[data-otype]").forEach(function(b){ b.classList.toggle("sel", b.dataset.otype === orderType); });
   var methods = document.querySelectorAll(".method");
-  for (var k = 0; k < methods.length; k++) methods[k].classList.toggle("sel", methods[k].dataset.method === method);
+  for (var k = 0; k < methods.length; k++){
+    var dm = methods[k].dataset.method;
+    if (dm){
+      methods[k].classList.toggle("sel", dm === method);
+      methods[k].style.display = (dm === "tunai" && orderType === "online") || (dm === "cod" && orderType !== "online") ? "none" : "";
+    }
+  }
   var cb = $("#cashBox"); if (cb) cb.style.display = method === "tunai" ? "block" : "none";
   var qb = $("#qrisBox"); if (qb) qb.style.display = method === "qris" ? "block" : "none";
   var qi = $("#qrisImg");
@@ -802,25 +871,33 @@ async function doPay(){
   if (!isActiveTab || processing) return;
   var items = cartItems();
   if (!items.length) return;
-  var total = cartTotal();
-  var m = method || "tunai";
+  var online = orderType === "online";
+  var m = method || (online ? "transfer" : "tunai");
+  var ongkir = online ? ongkirNum() : 0;
+  var total = cartTotal() + ongkir;
   if (m === "tunai" && cashNum() < total){ refreshPay(); return; }
+  var buyerName = ($("#buyerName") ? $("#buyerName").value.trim() : "");
+  var buyerPhone = ($("#buyerPhone") ? $("#buyerPhone").value.trim() : "");
+  var buyerAddress = online ? (($("#buyerAddress") ? $("#buyerAddress").value.trim() : "")) : "";
+  var buyerPatokan = online ? (($("#buyerPatokan") ? $("#buyerPatokan").value.trim() : "")) : "";
+  var orderNote = online ? (($("#orderNote") ? $("#orderNote").value.trim() : "")) : "";
+  var expId = (online && shipMode === "ekspedisi") ? (($("#expSelect") ? $("#expSelect").value : "")) : "";
+  if (online && (!buyerName || !buyerPhone || !buyerAddress)){ payError("Lengkapi nama, HP, dan alamat customer untuk order online."); return; }
+  if (online && shipMode === "ekspedisi" && !expId){ payError("Pilih ekspedisi."); return; }
   payError("");
   processing = true;
   refreshPay();
   var change = m === "tunai" ? cashNum() - total : 0;
-  var buyerName = ($("#buyerName") ? $("#buyerName").value.trim() : "");
-  var buyerPhone = ($("#buyerPhone") ? $("#buyerPhone").value.trim() : "");
   var custName = buyerName || "Walk-in";
   var now = new Date().toISOString();
   var order = {
     id: uid(), ts: now, date: todayStr(),
-    customer: {name: custName, phone: buyerPhone, address: "", patokan: "", lat: null, lng: null},
+    customer: {name: custName, phone: buyerPhone, address: buyerAddress, patokan: buyerPatokan, lat: null, lng: null},
     distanceKm: null,
     items: items.map(function(i){ return {productId:i.productId, name:i.name, price:i.price, buy:i.buy || 0, qty:i.qty}; }),
-    subtotal: total, ongkir: 0, total: total,
-    expedition: "", resi: "", note: "POS web \u2022 " + METHOD_LABEL[m],
-    status: "baru", deliveryMethod: "", kurirId: "", kurirNama: "", driverStatus: "",
+    subtotal: cartTotal(), ongkir: ongkir, total: total,
+    expedition: expId, resi: "", note: online ? ("POS web \u2022 Order Online \u2022 " + METHOD_LABEL[m] + (shipMode === "toko" ? " \u2022 Kurir Toko" : (expId ? " \u2022 " + (EXPEDISI_NAMES[expId] || expId) : "")) + (orderNote ? " \u2022 " + orderNote : "")) : ("POS web \u2022 " + METHOD_LABEL[m]),
+    status: "baru", deliveryMethod: (online && shipMode === "toko") ? "toko" : "", kurirId: "", kurirNama: "", driverStatus: "",
     broadcastStatus: "", broadcastExpiresAt: "", driverPlat: "", customerConfirmed: false,
     pickupPhoto: "", deliveryPhoto: "", source: "admin", no: orderGenNo(),
     cashier: CASHIER_NAME || CUR_USER.name, cashierEmail: CUR_USER.email || "",
@@ -846,14 +923,14 @@ async function doPay(){
       items.forEach(function(it){
         var logId = uid();
         tx.set(FBDb.collection("shops").doc(SHOP_ID).collection("stockLogs").doc(logId),
-          {id:logId, ts:now, productId:it.productId, name:it.name, type:"online", qty:-it.qty, note:"Order POS web " + custName});
+          {id:logId, ts:now, productId:it.productId, name:it.name, type:"online", qty:-it.qty, note:"Order " + (online ? "Online " : "") + "POS web " + custName});
       });
     });
     items.forEach(function(it){
       var p = prod(it.productId);
       if (p){ p.stock -= it.qty; p.sold = (p.sold || 0) + it.qty; }
     });
-    paid = {total: total, items: items, method: m, change: change, no: order.no};
+    paid = {total: total, items: items, method: m, change: change, no: order.no, online: online, ongkir: ongkir};
     cart = {};
     method = null;
     cash = "";
@@ -861,8 +938,13 @@ async function doPay(){
     document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); });
     var bn = $("#buyerName"); if (bn) bn.value = "";
     var bp = $("#buyerPhone"); if (bp) bp.value = "";
+    var ba = $("#buyerAddress"); if (ba) ba.value = "";
+    var bpt = $("#buyerPatokan"); if (bpt) bpt.value = "";
+    var oi = $("#ongkirInput"); if (oi) oi.value = "0";
+    var on = $("#orderNote"); if (on) on.value = "";
     var pst = $("#paySuccessText");
-    if (pst) pst.textContent = "No. " + order.no + " \u2022 Total " + fmt(total) + " \u2022 " + METHOD_LABEL[m] + (change ? " \u2022 Kembalian " + fmt(change) : "");
+    if (pst) pst.textContent = online ? ("No. " + order.no + " \u2022 Total " + fmt(total) + " \u2022 " + METHOD_LABEL[m] + " \u2022 Order Online \u2014 lanjut proses di aplikasi My Lapak") : ("No. " + order.no + " \u2022 Total " + fmt(total) + " \u2022 " + METHOD_LABEL[m] + (change ? " \u2022 Kembalian " + fmt(change) : ""));
+    var bpr = $("#btnPrintReceipt"); if (bpr) bpr.style.display = online ? "none" : "";
     var ps = $("#paySuccess");
     if (ps) ps.style.display = "block";
     renderAll();
@@ -888,7 +970,7 @@ function receiptHTML(){
   }).join("");
   var tunai = paid.method === "tunai";
   var bayar = tunai ? paid.total + (paid.change || 0) : paid.total;
-  return '<div class="rc-head"><div class="rc-shop">' + esc(SHOP_NAME || "My Lapak") + '</div><div>No. ' + esc(paid.no || "-") + ' &bull; ' + tgl + '</div><div>Kasir: ' + esc(CASHIER_NAME || (CUR_USER && CUR_USER.name) || "-") + '</div></div><div class="rc-line"></div>' + rows + '<div class="rc-line"></div><div class="rc-row"><b>TOTAL</b><b>' + fmt(paid.total) + '</b></div><div class="rc-row"><span>' + (METHOD_LABEL[paid.method] || paid.method) + '</span><span>' + fmt(bayar) + '</span></div>' + (tunai && paid.change ? '<div class="rc-row"><span>Kembalian</span><span>' + fmt(paid.change) + '</span></div>' : '') + '<div class="rc-line"></div><div class="rc-foot">Terima kasih sudah berbelanja<br>Dicetak via My Lapak</div>';
+  return '<div class="rc-head"><div class="rc-shop">' + esc(SHOP_NAME || "My Lapak") + '</div><div>No. ' + esc(paid.no || "-") + ' &bull; ' + tgl + '</div><div>Kasir: ' + esc(CASHIER_NAME || (CUR_USER && CUR_USER.name) || "-") + '</div></div><div class="rc-line"></div>' + rows + '<div class="rc-line"></div>' + (paid.ongkir ? '<div class="rc-row"><span>Ongkir</span><span>' + fmt(paid.ongkir) + '</span></div>' : '') + '<div class="rc-row"><b>TOTAL</b><b>' + fmt(paid.total) + '</b></div><div class="rc-row"><span>' + (METHOD_LABEL[paid.method] || paid.method) + '</span><span>' + fmt(bayar) + '</span></div>' + (tunai && paid.change ? '<div class="rc-row"><span>Kembalian</span><span>' + fmt(paid.change) + '</span></div>' : '') + '<div class="rc-line"></div><div class="rc-foot">Terima kasih sudah berbelanja<br>Dicetak via My Lapak</div>';
 }
 function printReceipt(){
   if (!paid) return;
@@ -900,9 +982,18 @@ function printReceipt(){
 function newTx(){
   paid = null;
   method = null;
+  orderType = "biasa";
+  shipMode = "toko";
   cash = "";
   var ci = $("#cashInput"); if (ci) ci.value = "";
   document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); });
+  var ba = $("#buyerAddress"); if (ba) ba.value = "";
+  var bpt = $("#buyerPatokan"); if (bpt) bpt.value = "";
+  var oi = $("#ongkirInput"); if (oi) oi.value = "0";
+  var on = $("#orderNote"); if (on) on.value = "";
+  var ew = $("#expWrap"); if (ew) ew.style.display = "none";
+  document.querySelectorAll(".ship-chip").forEach(function(b){ b.classList.toggle("sel", b.dataset.ship === "toko"); });
+  var bpr = $("#btnPrintReceipt"); if (bpr) bpr.style.display = "";
   var ps = $("#paySuccess"); if (ps) ps.style.display = "none";
   var rp = $("#receiptPrint"); if (rp) rp.innerHTML = "";
   payError("");
@@ -952,6 +1043,10 @@ for (var _c = 0; _c < _chips.length; _c++){
   });
 }
 $("#cashInput").addEventListener("input", function(e){ cash = e.target.value; document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); }); updateChange(); refreshPay(); publish(); refreshCustomer(); });
+document.querySelectorAll("[data-otype]").forEach(function(b){ b.addEventListener("click", function(){ if (!isActiveTab) return; setOrderType(this.dataset.otype); }); });
+document.querySelectorAll(".ship-chip").forEach(function(b){ b.addEventListener("click", function(){ if (!isActiveTab) return; setShipMode(this.dataset.ship); }); });
+var _oi = $("#ongkirInput"); if (_oi) _oi.addEventListener("input", function(){ refreshPay(); renderCart(); publish(); refreshCustomer(); });
+["buyerName","buyerPhone","buyerAddress"].forEach(function(id){ var el = document.getElementById(id); if (el) el.addEventListener("input", function(){ refreshPay(); }); });
 $("#btnPay").addEventListener("click", doPay);
 function renderProfile(){
   var n = CASHIER_NAME || (CUR_USER && CUR_USER.name) || "Kasir";
