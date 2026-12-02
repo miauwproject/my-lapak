@@ -17,6 +17,15 @@ img.logo-mark{border-radius:14px!important;object-fit:contain!important;backgrou
 .brand h1{font-size:19px;line-height:1.15}
 .brand p{font-size:12.5px;color:#9db4d0}
 .header-actions{display:flex;gap:10px}
+.profile{position:relative}
+.profile-chip{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border:1px solid rgba(255,255,255,.35);border-radius:99px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.profile-ava{width:30px;height:30px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.profile-name{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-drop{position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,.25);min-width:230px;padding:14px;z-index:60;text-align:left}
+.profile-drop b{display:block;font-size:15px}
+.profile-drop .pd-email{display:block;font-size:12.5px;color:#64748b;margin:2px 0 8px;word-break:break-all}
+.profile-role{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:#dbeafe;color:#1d4ed8;margin-bottom:12px}
+#btnLogout{width:100%;padding:9px 12px;border:0;border-radius:9px;background:#fee2e2;color:#b91c1c;font:inherit;font-weight:700;cursor:pointer}
 .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:10px;padding:11px 18px}
 .btn-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
 .btn-primary{background:#0ea5e9;color:#fff}
@@ -96,6 +105,22 @@ body.ro .product-card{opacity:.55;cursor:not-allowed}
 #paySuccess b{display:block;font-size:15.5px;margin-bottom:4px}
 #paySuccess p{font-size:13.5px}
 #btnNewTx{margin-top:10px;padding:10px 18px;border:0;border-radius:10px;background:#15803d;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.pay-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#btnPrintReceipt{padding:10px 18px;border:0;border-radius:10px;background:#2563eb;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#paySuccess #btnNewTx{margin-top:0}
+#receiptPrint{display:none}
+#receiptPrint .rc-head{text-align:center}
+#receiptPrint .rc-shop{font-size:15px;font-weight:700}
+#receiptPrint .rc-line{border-top:1px dashed #000;margin:6px 0}
+#receiptPrint .rc-row{display:flex;justify-content:space-between;gap:8px}
+#receiptPrint .rc-sub{color:#444;font-size:11px}
+#receiptPrint .rc-foot{text-align:center;margin-top:6px}
+@media print{
+  body{background:#fff!important}
+  body *{visibility:hidden!important}
+  #receiptPrint,#receiptPrint *{visibility:visible!important}
+  #receiptPrint{display:block!important;position:absolute;left:0;top:0;width:72mm;padding:0 2mm;font-family:'Courier New',Courier,monospace;font-size:12px;color:#000}
+}
 .hint{margin-top:10px;color:#dc2626;font-size:13.5px}
 .pay-error{margin-top:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px 12px;font-size:13.5px}
 .cust-label{display:flex;align-items:center;gap:8px;color:#64748b;font-size:13px;margin-bottom:10px}
@@ -215,6 +240,15 @@ aside{position:sticky;top:20px}
       <div class="header-actions">
         <button class="btn btn-outline" id="btnPreviewCustomer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Pratinjau Customer</button>
         <button class="btn btn-primary" id="btnOpenCustomer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Buka Layar Customer</button>
+        <div class="profile" id="profileMenu">
+          <button class="profile-chip" id="btnProfile" type="button"><span class="profile-ava" id="profileAva">?</span><span class="profile-name" id="profileName">Kasir</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="profile-drop" id="profileDrop" style="display:none">
+            <b id="profileDropName">Kasir</b>
+            <span class="pd-email" id="profileDropEmail"></span>
+            <span class="profile-role" id="profileDropRole">Kasir</span>
+            <button id="btnLogout" type="button">Keluar</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -264,7 +298,10 @@ aside{position:sticky;top:20px}
           <div id="paySuccess" style="display:none">
             <b>Pembayaran berhasil</b>
             <p id="paySuccessText"></p>
-            <button id="btnNewTx" type="button">Transaksi Baru</button>
+            <div class="pay-actions">
+              <button id="btnPrintReceipt" type="button">Cetak Struk</button>
+              <button id="btnNewTx" type="button">Transaksi Baru</button>
+            </div>
           </div>
         </section>
       </main>
@@ -361,6 +398,7 @@ var SHOP_QRIS = "";
 var SHOP_BANKS = [];
 var SHOP_ROLE_PERMS = null;
 var CUR_USER = null;
+var CUR_ROLE = "kasir";
 var CASHIER_NAME = "";
 var posReady = false;
 var processing = false;
@@ -640,6 +678,8 @@ async function handleLogin(u){
     }
     var hdr = $("#shopNameHdr");
     if (hdr) hdr.textContent = SHOP_NAME;
+    CUR_ROLE = role;
+    renderProfile();
     await loadProducts();
     enterPOS();
   } catch (e){
@@ -781,6 +821,7 @@ async function doPay(){
     status: "baru", deliveryMethod: "", kurirId: "", kurirNama: "", driverStatus: "",
     broadcastStatus: "", broadcastExpiresAt: "", driverPlat: "", customerConfirmed: false,
     pickupPhoto: "", deliveryPhoto: "", source: "admin", no: orderGenNo(),
+    cashier: CASHIER_NAME || CUR_USER.name, cashierEmail: CUR_USER.email || "",
     history: [{s:"baru", ts:now, by:CASHIER_NAME || CUR_USER.name}]
   };
   try {
@@ -835,6 +876,25 @@ async function doPay(){
   processing = false;
   renderCart();
 }
+function receiptHTML(){
+  if (!paid) return "";
+  var d = new Date();
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  var tgl = pad(d.getDate()) + "/" + pad(d.getMonth()+1) + "/" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  var rows = paid.items.map(function(it){
+    return '<div class="rc-item"><div class="rc-row"><span>' + esc(it.name) + '</span><span>' + fmt(it.price * it.qty) + '</span></div><div class="rc-row rc-sub"><span>' + it.qty + ' x ' + fmt(it.price) + '</span></div></div>';
+  }).join("");
+  var tunai = paid.method === "tunai";
+  var bayar = tunai ? paid.total + (paid.change || 0) : paid.total;
+  return '<div class="rc-head"><div class="rc-shop">' + esc(SHOP_NAME || "My Lapak") + '</div><div>No. ' + esc(paid.no || "-") + ' &bull; ' + tgl + '</div><div>Kasir: ' + esc(CASHIER_NAME || (CUR_USER && CUR_USER.name) || "-") + '</div></div><div class="rc-line"></div>' + rows + '<div class="rc-line"></div><div class="rc-row"><b>TOTAL</b><b>' + fmt(paid.total) + '</b></div><div class="rc-row"><span>' + (METHOD_LABEL[paid.method] || paid.method) + '</span><span>' + fmt(bayar) + '</span></div>' + (tunai && paid.change ? '<div class="rc-row"><span>Kembalian</span><span>' + fmt(paid.change) + '</span></div>' : '') + '<div class="rc-line"></div><div class="rc-foot">Terima kasih sudah berbelanja<br>Dicetak via My Lapak</div>';
+}
+function printReceipt(){
+  if (!paid) return;
+  var el = $("#receiptPrint");
+  if (!el) return;
+  el.innerHTML = receiptHTML();
+  window.print();
+}
 function newTx(){
   paid = null;
   method = null;
@@ -842,6 +902,7 @@ function newTx(){
   var ci = $("#cashInput"); if (ci) ci.value = "";
   document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); });
   var ps = $("#paySuccess"); if (ps) ps.style.display = "none";
+  var rp = $("#receiptPrint"); if (rp) rp.innerHTML = "";
   payError("");
   refreshPay();
   renderAll();
@@ -890,7 +951,21 @@ for (var _c = 0; _c < _chips.length; _c++){
 }
 $("#cashInput").addEventListener("input", function(e){ cash = e.target.value; document.querySelectorAll(".quick-cash button").forEach(function(b){ b.classList.remove("on"); }); updateChange(); refreshPay(); publish(); refreshCustomer(); });
 $("#btnPay").addEventListener("click", doPay);
+function renderProfile(){
+  var n = CASHIER_NAME || (CUR_USER && CUR_USER.name) || "Kasir";
+  var em = (CUR_USER && CUR_USER.email) || "";
+  var av = $("#profileAva"); if (av) av.textContent = (n.charAt(0) || "?").toUpperCase();
+  var nm = $("#profileName"); if (nm) nm.textContent = n;
+  var dn = $("#profileDropName"); if (dn) dn.textContent = n;
+  var de = $("#profileDropEmail"); if (de) de.textContent = em;
+  var dr = $("#profileDropRole"); if (dr) dr.textContent = (CUR_ROLE === "admin" ? "Admin" : "Kasir");
+}
+var _bp = $("#btnProfile");
+if (_bp) _bp.addEventListener("click", function(e){ e.stopPropagation(); var d = $("#profileDrop"); if (d) d.style.display = (d.style.display === "none" || !d.style.display) ? "block" : "none"; });
+document.addEventListener("click", function(e){ var d = $("#profileDrop"); var m = $("#profileMenu"); if (d && m && !m.contains(e.target)) d.style.display = "none"; });
+var _bl = $("#btnLogout"); if (_bl) _bl.addEventListener("click", doLogout);
 $("#btnNewTx").addEventListener("click", newTx);
+var _bpr = $("#btnPrintReceipt"); if (_bpr) _bpr.addEventListener("click", printReceipt);
 $("#searchInput").addEventListener("input", function(e){ query = e.target.value; renderGrid(); });
 $("#btnOpenCustomer").addEventListener("click", function(){
   window.open(location.href.split("?")[0] + "?view=customer", "_blank");
@@ -935,5 +1010,6 @@ initFirebase().then(function(){
 });
 })();
 </script>
+<div id="receiptPrint" aria-hidden="true"></div>
 </body>
 </html>
