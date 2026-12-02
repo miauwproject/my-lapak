@@ -679,6 +679,8 @@ async function handleLogin(u){
     var hdr = $("#shopNameHdr");
     if (hdr) hdr.textContent = SHOP_NAME;
     CUR_ROLE = role;
+    var _isOwner = (role === "owner") || (sdata.ownerId && sdata.ownerId === u.uid) || (sdata.ownerEmail && CUR_USER.email && String(sdata.ownerEmail).toLowerCase() === String(CUR_USER.email).toLowerCase());
+    if (_isOwner) CUR_ROLE = "owner";
     renderProfile();
     await loadProducts();
     enterPOS();
@@ -958,7 +960,8 @@ function renderProfile(){
   var nm = $("#profileName"); if (nm) nm.textContent = n;
   var dn = $("#profileDropName"); if (dn) dn.textContent = n;
   var de = $("#profileDropEmail"); if (de) de.textContent = em;
-  var dr = $("#profileDropRole"); if (dr) dr.textContent = (CUR_ROLE === "admin" ? "Admin" : "Kasir");
+  var _rl = {owner:"Owner", admin:"Admin", developer:"Developer", kasir:"Kasir"};
+  var dr = $("#profileDropRole"); if (dr) dr.textContent = _rl[CUR_ROLE] || "Kasir";
 }
 var _bp = $("#btnProfile");
 if (_bp) _bp.addEventListener("click", function(e){ e.stopPropagation(); var d = $("#profileDrop"); if (d) d.style.display = (d.style.display === "none" || !d.style.display) ? "block" : "none"; });
