@@ -1338,6 +1338,97 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #catalogView.active .cat-wa{right:max(16px,calc(50% - 550px + 16px))}
 }
 </style>
+<!-- PWA-LAPAK-START v120-pwa1: shell PWA web saja. Di APK (Capacitor) blok ini no-op. -->
+<style>
+#lapakPwaBanner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99990;background:#fff;color:#111827;border:1px solid #dbeafe;border-radius:16px;box-shadow:0 12px 32px rgba(7,28,69,.25);padding:12px;display:none;gap:10px;align-items:flex-start;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto}
+#lapakPwaBanner img{width:44px;height:44px;border-radius:11px;flex:0 0 auto}
+#lapakPwaBanner .lp-t{font-weight:800;font-size:14px;line-height:1.3}
+#lapakPwaBanner .lp-s{font-size:12px;color:#4b5563;line-height:1.45;margin-top:2px}
+#lapakPwaBanner .lp-btn{background:#1769FF;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;flex:0 0 auto;min-height:40px}
+#lapakPwaBanner .lp-x{background:transparent;border:0;color:#6b7280;font-size:18px;line-height:1;cursor:pointer;padding:4px;flex:0 0 auto}
+.lapak-web-note{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;margin:8px 0;line-height:1.5}
+@media (prefers-color-scheme:dark){#lapakPwaBanner{background:#111827;color:#f9fafb;border-color:#1e3a5f}#lapakPwaBanner .lp-s{color:#d1d5db}}
+</style>
+<script>
+(function(){
+try{
+ var isWeb=(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
+ var isNative=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+ if(!isWeb||isNative)return;
+ var path=location.pathname||'/';
+ var isKasir=/\/kasir\.html$/.test(path);
+ var q=new URLSearchParams(location.search);
+ var isCatalog=/^\/k\/[A-Za-z0-9]+\/?$/.test(path)||!!q.get('katalog');
+ var isTrack=/\/track\.html$/.test(path);
+ var isCustomer=q.get('view')==='customer';
+ function add(tag,attrs){var e=document.createElement(tag);for(var k in attrs)e.setAttribute(k,attrs[k]);document.head.appendChild(e);return e}
+ var vp=document.querySelector('meta[name="viewport"]');
+ if(vp&&vp.content.indexOf('viewport-fit')<0)vp.content+=', viewport-fit=cover';
+ add('link',{rel:'manifest',href:isKasir?'/manifest-kasir.webmanifest':'/manifest.webmanifest'});
+ add('link',{rel:'apple-touch-icon',sizes:'180x180',href:'/icons/apple-touch-icon.png'});
+ add('meta',{name:'mobile-web-app-capable',content:'yes'});
+ add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});
+ add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'});
+ add('meta',{name:'apple-mobile-web-app-title',content:isKasir?'Kasir My Lapak':'My Lapak'});
+ add('link',{rel:'apple-touch-startup-image',media:'(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)',href:'/icons/splash-1170x2532.png'});
+ add('link',{rel:'apple-touch-startup-image',media:'(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)',href:'/icons/splash-750x1334.png'});
+ var deferred=null;
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;showBanner();});
+ function standalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+ function dismissed(){try{var t=+localStorage.getItem('lapak_pwa_dismissed')||0;return Date.now()-t<14*24*3600*1000}catch(e){return false}}
+ function showBanner(){
+  if(standalone()||isCatalog||isTrack||isCustomer||dismissed())return;
+  if(document.getElementById('lapakPwaBanner')){document.getElementById('lapakPwaBanner').style.display='flex';return}
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  var b=document.createElement('div');b.id='lapakPwaBanner';b.setAttribute('role','region');b.setAttribute('aria-label','Pasang My Lapak');
+  b.innerHTML='<img src="/icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><div class="lp-t">Pasang '+(isKasir?'Kasir My Lapak':'My Lapak')+' di layar utama</div><div class="lp-s">'+(ios?'Ketuk Bagikan, lalu "Tambah ke Layar Utama". Login ulang sekali di ikon baru.':'Buka lebih cepat seperti aplikasi, tetap sinkron dengan toko kamu.')+' Printer thermal &amp; pengingat latar hanya di aplikasi Android.</div></div>'+(ios?'':'<button class="lp-btn" id="lapakPwaInstall">Pasang</button>')+'<button class="lp-x" id="lapakPwaClose" aria-label="Tutup">&times;</button>';
+  document.body.appendChild(b);b.style.display='flex';
+  document.getElementById('lapakPwaClose').onclick=function(){b.style.display='none';try{localStorage.setItem('lapak_pwa_dismissed',String(Date.now()))}catch(e){}};
+  var ib=document.getElementById('lapakPwaInstall');
+  if(ib)ib.onclick=function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;b.style.display='none'})}
+    else{var s=b.querySelector('.lp-s');if(s)s.textContent='Buka menu browser (⋮), lalu pilih "Pasang aplikasi" / "Tambah ke layar utama".'}
+  };
+ }
+ function webNotes(){
+  var mp=document.getElementById('menuPrinter');
+  if(mp&&!document.getElementById('lapakWebPrinterNote')){
+    var n=document.createElement('div');n.id='lapakWebPrinterNote';n.className='lapak-web-note';
+    n.textContent='Di web: cetak struk lewat printer browser. Printer thermal Bluetooth/IP hanya di aplikasi Android.';
+    mp.parentNode.insertBefore(n,mp.nextSibling);
+  }
+  var rt=document.getElementById('setRingTone');
+  if(rt&&!document.getElementById('lapakWebRingNote')){
+    var n2=document.createElement('div');n2.id='lapakWebRingNote';n2.className='lapak-web-note';
+    n2.textContent='Di web: nada pesanan hanya bunyi saat halaman terbuka. Ringtone HP dan pengingat latar hanya di aplikasi Android.';
+    rt.parentNode.insertBefore(n2,rt.nextSibling);
+  }
+ }
+ function ready(){webNotes();setTimeout(showBanner,1200)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
+ if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+   navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(function(reg){
+    reg.addEventListener('updatefound',function(){
+     var nw=reg.installing;if(!nw)return;
+     nw.addEventListener('statechange',function(){
+      if(nw.state==='installed'&&navigator.serviceWorker.controller){
+       var b=document.createElement('div');b.id='lapakPwaBanner';
+       b.innerHTML='<img src="/icons/icon-192.png" alt=""><div style="flex:1"><div class="lp-t">Versi baru My Lapak tersedia</div><div class="lp-s">Muat ulang saat tidak sedang transaksi/checkout.</div></div><button class="lp-btn" id="lapakPwaReload">Muat ulang</button><button class="lp-x" id="lapakPwaClose2" aria-label="Tutup">&times;</button>';
+       document.body.appendChild(b);b.style.display='flex';
+       document.getElementById('lapakPwaClose2').onclick=function(){b.style.display='none'};
+       document.getElementById('lapakPwaReload').onclick=function(){if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(function(){location.reload()},300)};
+      }
+     });
+    });
+   }).catch(function(){});
+  });
+ }
+}catch(e){}
+})();
+</script>
+<!-- PWA-LAPAK-END -->
+
 </head>
 <body class="v2"> <!-- code101: v1 dihapus, v2 permanen -->
 <style>
