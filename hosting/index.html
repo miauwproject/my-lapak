@@ -2190,12 +2190,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 const LS={get(k,d){try{const v=localStorage.getItem('wapp3_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('wapp3_'+k,JSON.stringify(v))}catch(e){}},del(k){localStorage.removeItem('wapp3_'+k)}};
 
 /* ================= v7.2: BAHASA, FLOAT BAR, BACK ================= */
-const APP_VERSION_CODE=119;
+const APP_VERSION_CODE=120;
 /* code118 item 7: logError — lapor error app ke Firestore appErrors (tulis saja; gagal tulis = diam, tanpa loop error baru, tanpa blokir app). */
 function logError(msg,url){try{if(window._logErrBusy)return;if(!window.FB||!FB.db||typeof SHOP_ID==='undefined'||!SHOP_ID)return;window._logErrBusy=true;var m='',st='';try{if(msg&&msg.stack){m=msg.message||String(msg);st=String(msg.stack)}else{m=String(msg==null?'':msg)}}catch(e){m=String(msg)}var _done=function(){window._logErrBusy=false};FB.db.collection('appErrors').add({msg:String(m||'').slice(0,4000),stack:st.slice(0,4000),url:String(url||location.href).slice(0,500),ts:new Date().toISOString(),app:'lapak',code:APP_VERSION_CODE,ua:(navigator.userAgent||'').slice(0,300)}).then(_done,_done);}catch(e){try{window._logErrBusy=false}catch(_){}}}
 window.onerror=function(msg,src,line,col,err){try{logError((err&&err.stack)?err:((msg||'Error')+(src?' @ '+src+':'+line:'')))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;logError('Unhandled rejection: '+((r&&r.message)?r.message:String(r==null?'':r)))}catch(_){}});
-const TURNSTILE_SITEKEY='0x4AAAAAAGZ77HfOHHT-OD8m';/* Turnstile widget MyLapak v3 (dipakai juga V2) — hostname mylapak.web.app SUDAH ditambahkan user ke widget ini (1 Des 2026), key aktif di dua domain. Bila widget error domain-not-allowed (110200) berarti origin tidak di-allowlist (mis. APK) — 3 lapisan pendukung tetap jalan. JANGAN taruh Secret Key di sini. */const APP_VERSION_NAME='2.0.3-beta';const FB_API_KEY='AIzaSyCEnJ3GoapTR6zSeUf1FSemYjex5LRcEp8';let LANG=LS.get('lang','id');if(LANG!=='id'&&LANG!=='en')LANG='id';
+const TURNSTILE_SITEKEY='0x4AAAAAAGZ77HfOHHT-OD8m';/* Turnstile widget MyLapak v3 (dipakai juga V2) — hostname mylapak.web.app SUDAH ditambahkan user ke widget ini (1 Des 2026), key aktif di dua domain. Bila widget error domain-not-allowed (110200) berarti origin tidak di-allowlist (mis. APK) — 3 lapisan pendukung tetap jalan. JANGAN taruh Secret Key di sini. */const APP_VERSION_NAME='2.0.4-beta';const FB_API_KEY='AIzaSyCEnJ3GoapTR6zSeUf1FSemYjex5LRcEp8';let LANG=LS.get('lang','id');if(LANG!=='id'&&LANG!=='en')LANG='id';
 const L={id:{
 nav_dashboard:'Beranda',nav_kasir:'Pesanan',nav_produk:'Produk',nav_laporan:'Laporan',nav_ownerdash:'Dashboard',nav_pengaturan:'Pengaturan',online_label:'Order Online',
 back:'‹ Kembali',floatbar:'BANTUAN',
@@ -2951,7 +2951,7 @@ let LIC={hasDriver:false};/* v97: paket lisensi toko — hasDriver=true bila tok
 let RESOLVED=null;/* code112: hasil resolveLicense() terakhir (cache in-memory; di-reset saat logout). */
 let M1_DONE=false;/* code112: migrasi satu kali LS licenseCode -> baris licensedShops sudah jalan di sesi ini. */
 let shop={name:'Warung Saya',address:'',phone:'',email:'',bank:'',qris:'',logo:'',banner:''};
-let settings=LS.get('settings',{low:5,payWaitMin:5});
+let settings=LS.get('settings',{low:5,payWaitMin:10});
 let products=[],transactions=[],expenses=[],stockLogs=[],orders=[],shopUsers=[],debts=[],kurir=[];
 function can(p){if(MODE==='local')return true;if(isDeveloper())return true;if(p==='owner')return MY_ROLE==='owner';const k=LEGACY_PERM[p]||p;if(MY_ROLE==='owner')return true;return getRolePerms(MY_ROLE).includes(k)}
 /* ---------- MY DRIVER (Beta — CLOSED, code96; gating lisensi code97) ----------
@@ -3108,64 +3108,59 @@ function trackStatusTimes(o){
   (o.history||[]).forEach(function(h){if(h&&h.s&&(h.s==='baru'||h.s==='diproses'||h.s==='dikirim'||h.s==='sampai')&&h.ts&&!m[h.s])m[h.s]=h.ts;});
   return m;
 }
-function buildTrackSnapshot(o,loc){
-  var sLa=parseFloat(shop.lat),sLn=parseFloat(shop.lng);
-  var cLa=(o.customer&&o.customer.lat)?parseFloat(o.customer.lat):NaN;
-  var cLn=(o.customer&&o.customer.lng)?parseFloat(o.customer.lng):NaN;
-  var totalKm=(o.distanceKm!=null&&!isNaN(o.distanceKm))?o.distanceKm:((!isNaN(sLa)&&!isNaN(sLn)&&!isNaN(cLa)&&!isNaN(cLn))?driverHaversineKm(sLa,sLn,cLa,cLn):null);
-  var k=driverKurirById(o.kurirId);
-  var now=new Date(),exp=new Date(now.getTime()+24*60*60*1000);
-  var total=(o.items||[]).reduce(function(a,i){return a+(i.price||0)*(i.qty||0);},0)+(o.ongkir||0)-(o.kompensasi||0);
-  return {token:o.trackToken,orderId:o.id,shopId:SHOP_ID||'',shopName:shop.name||'',orderNo:o.no||o.id,
-    status:o.status,statusTimes:trackStatusTimes(o),
+function trackUrlFor(o){return 'https://mylapak.web.app/track.html?no='+encodeURIComponent((o&&o.no)||'');}
+function maskPhoneTrack(ph){var d=String(ph||'').replace(/\D/g,'');if(d.length<7)return d?'••••':'-';return d.slice(0,4)+'••••'+d.slice(-4);}
+function ongkirStatusOf(o){if(o.ongkirStatus)return o.ongkirStatus;var h=(o.history&&o.history[0])||{};if(h.ongkirStatus)return h.ongkirStatus;if(o.payConfirmed||o.proof)return 'lunas';if(o.barcodeSentAt||o.payReqAt)return 'simulasi-terkirim';return (o.source==='katalog')?'belum-ada':'simulasi-terkirim';}
+function buildTrackSnapshot(o){
+  var now=new Date();
+  var sub=(o.items||[]).reduce(function(a,i){return a+(i.price||0)*(i.qty||0);},0);
+  var ost=ongkirStatusOf(o);
+  var ong=(ost==='belum-ada')?null:(o.ongkirSimulasi!=null?o.ongkirSimulasi:(o.ongkir||0));
+  var doneAt=null;(o.history||[]).forEach(function(h){if(h&&(h.s==='sampai'||h.s==='batal')&&h.ts)doneAt=h.ts;});
+  var exp=doneAt?new Date(new Date(doneAt).getTime()+7*24*60*60*1000):new Date(now.getTime()+30*24*60*60*1000);
+  return {orderId:o.id,shopId:(typeof SHOP_ID!=='undefined'&&SHOP_ID)||o.shopId||'',shopName:(typeof shop!=='undefined'&&shop&&shop.name)||o.shopName||'',shopWa:(typeof shop!=='undefined'&&shop&&shop.phone)||'',
+    orderNo:o.no||o.id,status:o.status,statusTimes:trackStatusTimes(o),
+    customerName:(o.customer&&o.customer.name)||'',customerPhoneMasked:maskPhoneTrack(o.customer&&o.customer.phone),
+    items:(o.items||[]).map(function(i){return {name:i.name,qty:i.qty,price:i.price||0,subtotal:(i.price||0)*(i.qty||0)};}),
     itemsSummary:(o.items||[]).map(function(i){return i.name+' x'+i.qty;}).join(', '),
-    total:total,kurirNama:o.kurirNama||'',kurirPlat:o.driverPlat||(k&&k.plat)||'',kurirId:o.kurirId||'',
-    ratingText:'5.0 · 0 ulasan',
-    shop:{lat:isNaN(sLa)?null:sLa,lng:isNaN(sLn)?null:sLn},
-    shopWa:shop.phone||'',
-    customer:{lat:isNaN(cLa)?null:cLa,lng:isNaN(cLn)?null:cLn,address:(o.customer&&o.customer.address)||'',name:(o.customer&&o.customer.name)||''},
-    distanceKm:totalKm,
-    roadKm:(window._roadKmCache&&window._roadKmCache[o.id]!=null)?window._roadKmCache[o.id]:totalKm,
-    loc:loc?{lat:loc.lat,lng:loc.lng,updatedAt:loc.updatedAt||''}:null,
-    locUpdatedAt:loc?(loc.updatedAt||''):null,
-    expiresAt:fsTs(exp),createdAt:fsTs(now)};
+    subtotal:sub,ongkir:ong,ongkirStatus:ost,kompensasi:o.kompensasi||0,
+    total:(ong==null?null:sub-(o.kompensasi||0)+ong),
+    expedition:o.expedition||'',expeditionName:(typeof expName==='function')?expName(o.expedition):(o.expedition||''),resi:o.resi||'',
+    payDeadlineAt:o.payDeadlineAt||null,barcodeSentAt:o.barcodeSentAt||null,
+    customerReceivedAt:o.customerReceivedAt||null,
+    expiresAt:fsTs(exp),updatedAt:fsTs(now)};
 }
-async function writeTrackSnapshot(o,loc){
+async function writeTrackSnapshot(o){
   try{
-    if(!o||!o.trackToken)return false;
-    if(!FB||!FB.db)return false;
-    try{
-      if(!window._roadKmCache)window._roadKmCache={};
-      if(window._roadKmCache[o.id]==null){
-        var _sLa=parseFloat(shop.lat),_sLn=parseFloat(shop.lng);
-        var _cLa=(o.customer&&o.customer.lat)?parseFloat(o.customer.lat):NaN;
-        var _cLn=(o.customer&&o.customer.lng)?parseFloat(o.customer.lng):NaN;
-        var _rk=null;
-        if(!isNaN(_sLa)&&!isNaN(_sLn)&&!isNaN(_cLa)&&!isNaN(_cLn)){
-          var _rr=await drvOsrmRoute(_sLa,_sLn,_cLa,_cLn);
-          if(_rr&&_rr.distKm!=null)_rk=_rr.distKm;
-        }
-        if(_rk==null){var _t=(o.distanceKm!=null&&!isNaN(o.distanceKm))?o.distanceKm:((!isNaN(_sLa)&&!isNaN(_sLn)&&!isNaN(_cLa)&&!isNaN(_cLn))?driverHaversineKm(_sLa,_sLn,_cLa,_cLn):null);_rk=_t;}
-        window._roadKmCache[o.id]=_rk;
-      }
-    }catch(e){}
-    var data=buildTrackSnapshot(o,loc||null);
-    await FB.db.collection('trackSnapshots').doc(o.trackToken).set(data,{merge:true});
+    if(!o||!o.no)return false;
+    var db=(typeof FB!=='undefined'&&FB&&FB.db)?FB.db:((typeof CAT!=='undefined'&&CAT&&CAT.db)?CAT.db:null);
+    if(!db)return false;
+    await db.collection('trackSnapshots').doc(o.no).set(buildTrackSnapshot(o),{merge:true});
     return true;
   }catch(e){return false;}
 }
-function drvCachedLoc(kurirId){try{if(_drvLastLoc&&_drvLastLoc.kurirId===kurirId)return _drvLastLoc;}catch(e){}return null;}
-async function mirrorTrackLoc(o,preLoc){
+function syncTrack(o){try{writeTrackSnapshot(o);}catch(e){}}
+async function applyCustomerReceived(){
   try{
-    if(!o||o.status!=='dikirim'||!o.trackToken)return false;
-    if(!rtdbReady())return false;
-    var loc=(preLoc===undefined)?null:preLoc;
-    if(preLoc===undefined){try{loc=await rtdbGetLoc(o.kurirId);}catch(e){loc=null;}}
-    if(loc){_drvLastLoc={kurirId:o.kurirId,lat:loc.lat,lng:loc.lng,updatedAt:loc.updatedAt||''};}
-    else{loc=drvCachedLoc(o.kurirId);}
-    return await writeTrackSnapshot(o,loc);
-  }catch(e){return false;}
+    if(typeof FB==='undefined'||!FB||!FB.db)return;
+    var list=(orders||[]).filter(function(o){return o&&o.status==='dikirim'&&o.no;});
+    for(var k=0;k<list.length;k++){var o=list[k];
+      try{var d=await FB.db.collection('trackSnapshots').doc(o.no).get();
+        if(d.exists){var v=d.data()||{};
+          if(v.customerReceivedAt&&o.status==='dikirim'){
+            o.status='sampai';o.customerConfirmed=true;
+            o.customerReceivedAt=(v.customerReceivedAt&&v.customerReceivedAt.toDate)?v.customerReceivedAt.toDate().toISOString():String(v.customerReceivedAt);
+            o.history=o.history||[];o.history.push({s:'sampai',ts:o.customerReceivedAt,by:'customer'});
+            await persist('orders');syncTrack(o);
+            try{renderKasir();}catch(e){}
+          }
+        }
+      }catch(e){}
+    }
+  }catch(e){}
 }
+function drvCachedLoc(kurirId){try{if(_drvLastLoc&&_drvLastLoc.kurirId===kurirId)return _drvLastLoc;}catch(e){}return null;}
+async function mirrorTrackLoc(o){return await writeTrackSnapshot(o);}
 function trackMirrorSweep(){
   try{
     if(!rtdbReady()||!FB||!FB.db)return;
@@ -3287,7 +3282,7 @@ async function waTrackLink(id){const o=orders.find(x=>x.id===id);if(!o)return;co
  if(!loc)loc=drvCachedLoc(o.kurirId);
  try{await writeTrackSnapshot(o,loc);}catch(e){}
  try{await mirrorTrackLoc(o,loc);}catch(e){}
- const url='https://mylapak.web.app/track.html?order='+encodeURIComponent(o.id)+'&t='+o.trackToken;
+ const url=trackUrlFor(o);
  const msg='Halo '+(o.customer.name||'')+'! Pesanan '+(o.no||o.id)+' dari '+shop.name+' sedang diantar '+(o.kurirNama?('oleh '+o.kurirNama+(o.driverPlat?' ('+o.driverPlat+')':'')):'')+' — status: '+driverStatusLbl(o.driverStatus)+'.%0ALacak pesananmu di sini: '+url+'%0ATerima kasih!';
  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');}
 let _kCara='ekspedisi';
@@ -3789,7 +3784,7 @@ function startOrdersListener(){
       if(ordersFirstSnap){
         orders=snap.docs.map(x=>{const d=x.data();d.id=x.id;return d});
         orders.sort((a,b)=>(b.ts||'').localeCompare(a.ts||''));ordersFirstSnap=false;
-        orders.filter(o=>o.status==='baru'&&!loggedOrderIds.has(o.id)).forEach(o=>{loggedOrderIds.add(o.id);logAction('Order baru: '+o.customer.name,'Order')});LS.set('loggedOrders',Array.from(loggedOrderIds));if(curView==='kasir')renderKasir();renderOrderBadge();
+        orders.filter(o=>o.status==='baru'&&!loggedOrderIds.has(o.id)).forEach(o=>{loggedOrderIds.add(o.id);logAction('Order baru: '+o.customer.name,'Order')});LS.set('loggedOrders',Array.from(loggedOrderIds));orders.filter(o=>o.no&&['baru','diproses','dikirim'].indexOf(o.status)>=0).forEach(o=>syncTrack(o));if(curView==='kasir')renderKasir();renderOrderBadge();
         
         return;
       }
@@ -5695,7 +5690,7 @@ function imgToDataURL(file,max,cb){const r=new FileReader();r.onload=()=>{const 
 function payMethodsLines(){const lines=[];(shop.payBanks||[]).forEach(b=>{if(b.no)lines.push('Bank '+b.bank+' '+b.no+(b.an?(LANG==='en'?' holder: '+b.an:' a.n. '+b.an):''))});const wl=shop.payWallets||{};['gopay','dana','ovo','shopeepay'].forEach(k=>{if(wl[k])lines.push(k.charAt(0).toUpperCase()+k.slice(1)+' '+wl[k])});if(shop.qris)lines.push(LANG==='en'?'QRIS (QR image to follow)':'QRIS (gambar QR dikirim menyusul)');return lines}
 function openKirimForm(id){const o=orders.find(x=>x.id===id);if(!o)return;const sub=o.items.reduce((a,i)=>a+i.price*i.qty,0),ong=o.ongkir||0,komp=o.kompensasi||0;
  const expOpts=expedisiList().map(e=>`<option value="${e.id}" ${o.expedition===e.id?'selected':''}>${e.name}</option>`).join('');
- const _drv=driverEnabled();const _cara=_drv?((o.deliveryMethod==='mydriver')?'mydriver':((o.deliveryMethod==='toko')?'toko':((o.expedition==='mydriver')?'mydriver':((o.expedition==='toko')?'toko':((o.deliveryMethod==='ojek')?'ojek':'ekspedisi'))))):'ekspedisi';_kCara=_cara;
+ const _drv=driverEnabled()&&o.source!=='katalog';const _cara=_drv?((o.deliveryMethod==='mydriver')?'mydriver':((o.deliveryMethod==='toko')?'toko':((o.expedition==='mydriver')?'mydriver':((o.expedition==='toko')?'toko':((o.deliveryMethod==='ojek')?'ojek':'ekspedisi'))))):'ekspedisi';_kCara=_cara;
  const _caraHtml=_drv?`<label class="lbl-sm">Cara Antar</label><div class="rowbtns" id="kCaraBox" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn ${_cara==='toko'?'btn-green':'btn-outline'}" data-cara="toko" onclick="driverCaraChg('${o.id}','toko')">Driver Toko</button><button class="btn ${_cara==='ekspedisi'?'btn-green':'btn-outline'}" data-cara="ekspedisi" onclick="driverCaraChg('${o.id}','ekspedisi')">Ekspedisi</button><button class="btn ${_cara==='ojek'?'btn-green':'btn-outline'}" data-cara="ojek" onclick="driverCaraChg('${o.id}','ojek')">Grab / Gojek</button></div><div id="kKurirBox" style="display:${_cara==='toko'?'':'none'}"><label class="lbl-sm">Pilih Kurir (driver toko)</label><select id="kKurir" style="margin-bottom:10px">${driverKurirOpts(o.kurirId)}${(kurir||[]).length?'':'<option value="">— Belum ada kurir —</option>'}</select><div class="helpbox" style="margin-bottom:10px">Kurir toko langsung di-assign (tanpa menunggu). Kurir terima order ini di app My Driver.</div></div><div id="kBcBox" style="display:${_cara==='mydriver'?'':'none'}"><div class="helpbox" style="margin-bottom:10px">Order di-broadcast ke driver My Driver online dalam radius maks 5 km. Broadcast hanya tampilkan lokasi toko + ringkasan order — bukan data customer. Timeout 5 menit → owner pilih manual.</div><div id="kOngkirNote" style="font-size:12px;color:#6d28d9;margin-bottom:10px"></div></div>`:'';
 
  const _pmWarn=orderPriceWarnHtml(o);const _pmHold=orderPriceMismatch(o).length>0;
@@ -5703,28 +5698,53 @@ function openKirimForm(id){const o=orders.find(x=>x.id===id);if(!o)return;const 
  openModal(`<div class="mhead">📦 Kirim Pesanan — ${esc(o.customer.name)}</div><div class="order-card" style="margin-bottom:10px"><div class="top"><span class="cust">${esc(o.customer?.name||'-')}</span></div><div class="meta">🧾 ID Pesanan: <b>${esc(o.no||o.id)}</b></div><div class="meta">📞 ${esc(o.customer?.phone||'-')}</div>${orderAddrHtml(o)}${o.customer&&o.customer.patokan?'<div class="meta">📌 Patokan: '+esc(o.customer.patokan)+'</div>':''}${o.distanceKm!=null?'<div class="meta">📏 Jarak: <b>'+ocFmtDist(o.distanceKm)+'</b>'+(o.distanceKm>5?' <span style="color:#b45309;font-weight:700">⚠️ di luar jangkauan</span>':'')+'</div>':''}<div class="meta">🚚 ${expName(o.expedition)}</div></div>
  <div style="margin-bottom:12px">${o.items.map(i=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><div><div style="font-weight:700">${esc(i.name)}</div><div style="font-size:12px;color:var(--mut)">x${i.qty} @ ${rp(i.price)}</div></div><b>${rp(i.price*i.qty)}</b></div>`).join('')}
  <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--mut)">Subtotal</span><span>${rp(sub)}</span></div>
- <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--mut)">Ongkir</span><span id="kirimOngkirLine">${ong?rp(ong):'belum ditentukan'}</span></div>${o.kompensasi?'<div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--mut)">Kompensasi penggantian</span><span>-'+rp(o.kompensasi)+'</span></div>':''}
+ <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--mut)">Ongkir</span><span id="kirimOngkirLine">${ongkirStatusOf(o)==='belum-ada'?'Belum ada ongkir':rp(ong)}</span></div>${o.kompensasi?'<div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:var(--mut)">Kompensasi penggantian</span><span>-'+rp(o.kompensasi)+'</span></div>':''}
  <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin:8px 0"><span>TOTAL BAYAR</span><span id="kirimTotal">${rp(sub-komp+ong)}</span></div></div>
  ${_pmWarn}${_caraHtml}${_drv?'<span id="kExpBox" style="display:'+(_cara==='mydriver'?'none':'')+'">':''}<label class="lbl-sm">Ekspedisi</label><select id="kExpedisi" style="margin-bottom:10px">${expOpts}</select>${_drv?'</span>':''}
- <div class="grid2"><div><label class="lbl-sm">Ongkir (Rp)</label><input id="kOngkir" type="number" inputmode="numeric" value="${ong||''}" placeholder="Dari kurir" oninput="kirimOngkirChg('${o.id}')"></div><div${_drv?' id="kResiBox" style="display:'+(_cara==='mydriver'?'none':'')+'"':''}><label class="lbl-sm">No. Resi</label><input id="kResi" value="${esc(o.resi||'')}" placeholder="Boleh diisi nanti"></div></div>
+ <div class="grid2"><div><label class="lbl-sm">Ongkir simulasi ojol/ekspedisi pihak ketiga (Rp)</label><input id="kOngkir" type="number" inputmode="numeric" value="${o.ongkirSimulasi!=null?o.ongkirSimulasi:(ong||'')}" placeholder="Cek tarif di aplikasi ojol, isi 0 bila gratis" oninput="kirimOngkirChg('${o.id}')"></div><div${_drv?' id="kResiBox" style="display:'+(_cara==='mydriver'?'none':'')+'"':''}><label class="lbl-sm">No. Resi</label><input id="kResi" value="${esc(o.resi||'')}" placeholder="Boleh diisi nanti"></div></div>
  <label class="lbl-sm">Catatan</label><textarea id="kNote" rows="2" placeholder="Catatan untuk pesanan ini">${esc(o.note||'')}</textarea>
  <div class="card" style="margin:12px 0"><h3>💳 Pembayaran</h3>
  ${o.source==='admin'?'<div class="helpbox">Order manual admin — tidak perlu bukti bayar.</div>':''}
- ${(o.customer.phone||'').replace(/\D/g,'').length>=9?`<button class="btn btn-green" style="width:100%" onclick="waPayOrder('${o.id}')">💬 Chat Customer (kirim rincian + total bayar)</button>`:'<div class="helpbox">Nomor WA customer kosong — chat tidak tersedia.</div>'}
+ ${(o.customer.phone||'').replace(/\D/g,'').length>=9?`<button class="btn btn-green" style="width:100%" onclick="waPayOrder('${o.id}')">💬 Kirim Detail Ongkir + Barcode (WA)</button><div class="helpbox" style="margin-top:6px">Simulasi tarif dulu di aplikasi ojol/ekspedisi pihak ketiga — ojol BELUM diorder. Timer bayar 10 menit mulai saat detail ini dikirim. Order ojol aktual sesudah pembayaran terverifikasi.</div>`:'<div class="helpbox">Nomor WA customer kosong — chat tidak tersedia.</div>'}
  <div style="margin-top:10px"><label class="lbl-sm">Upload Bukti Bayar (JPG/PNG)</label><input type="file" id="kProofFile" accept="image/jpeg,image/png" onchange="onKirimProof(event,'${o.id}')"></div>
  ${o.proof?`<div style="margin-top:8px">✅ Bukti sudah diupload.<br><img src="${o.proof}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:6px;border:1px solid var(--line)"><a href="javascript:void(0)" onclick="window.open('${o.proof}','_blank')">Lihat bukti</a></div>`:''}${o.source!=='admin'&&!o.proof&&!o.payConfirmed?`<button class="btn btn-green btn-sm" style="width:100%;margin-top:10px" onclick="markPayConfirmed('${o.id}')">✅ Sudah Bayar</button><div class="helpbox" style="margin-top:6px">Ketuk jika customer sudah bayar — Proses Kirim langsung aktif tanpa menunggu upload bukti. Bukti tetap diupload ke Firebase dan bisa dicek lagi.</div>`:''}${o.payConfirmed&&!o.proof?`<div class="helpbox" style="margin-top:8px">✅ Pembayaran dikonfirmasi toko (bukti menyusul).</div>`:''}
- ${o.source!=='admin'?'<div class="helpbox" style="margin-top:8px">Tombol Proses Kirim terkunci sampai bukti diupload atau tombol Sudah Bayar diketuk. Bila bukti tidak diupload dalam ${settings.payWaitMin||5} menit sejak ongkir diinput, order dibatalkan otomatis dan stok kembali.</div>':''}</div>
+ ${o.source!=='admin'?'<div class="helpbox" style="margin-top:8px">Tombol Proses Kirim terkunci sampai bukti diupload atau tombol Sudah Bayar diketuk. Bila pembayaran belum masuk dalam 10 menit sejak detail ongkir + barcode dikirim, order dibatalkan otomatis dan stok kembali. Jangan order ojol sebelum customer bayar.</div>':''}</div>
  <div class="mfoot rowbtns"><button class="btn btn-gray" onclick="saveKirimDraft('${o.id}')">Simpan Ongkir &amp; Catatan</button><button class="btn ${locked?'btn-gray':'btn-green'}" id="kirimBtn" ${locked?'disabled':''} onclick="doKirim('${o.id}')">${_pmHold?'🔒 Proses Kirim (harga tidak cocok)':(locked?'🔒 Proses Kirim (menunggu bukti)':'🚚 Proses Kirim')}</button></div>`);if(_cara==='mydriver')driverCaraChg(id,'mydriver');}
 function kirimOngkirChg(id){const o=orders.find(x=>x.id===id);if(!o)return;const sub=o.items.reduce((a,i)=>a+i.price*i.qty,0),ong=parseFloat(document.getElementById('kOngkir').value)||0;const tl=document.getElementById('kirimOngkirLine'),tt=document.getElementById('kirimTotal');if(tl)tl.textContent=ong?rp(ong):'belum ditentukan';if(tt)tt.textContent=rp(sub-(o.kompensasi||0)+ong)}
-async function saveKirimDraft(id){const o=orders.find(x=>x.id===id);if(!o)return;if(!can('order')){toast(tr('i18n_003'));return}o.expedition=document.getElementById('kExpedisi').value;const _ov=parseFloat(document.getElementById('kOngkir').value);if(!isNaN(_ov))o.ongkir=_ov;o.resi=document.getElementById('kResi').value.trim();o.note=document.getElementById('kNote').value.trim();if(driverEnabled())driverSaveKirimFields(o);o.total=(o.items||[]).reduce((a,i)=>a+i.price*i.qty,0)-(o.kompensasi||0)+(o.ongkir||0);if(o.source!=='admin'&&o.ongkir>0&&!o.payReqAt)o.payReqAt=new Date().toISOString();try{await persist('orders')}catch(e){toast(tr('msg_save_fail_conn'));return}try{renderKasir()}catch(e){}openKirimForm(id);toast(tr('i18n_102'))}
-function onKirimProof(ev,id){const f=ev.target.files[0];if(!f)return;cropFile(f,null,800,0.8,data=>{const o=orders.find(x=>x.id===id);if(!o)return;o.proof=data;persist('orders');openKirimForm(id);toast(tr('i18n_016'))})}
-function waPayOrder(id){const o=orders.find(x=>x.id===id);if(!o){toast(tr('msg_order_not_found'));return}if(!o.customer||!o.customer.phone){toast(tr('i18n_099'));return}if(!can('order')){toast(tr('i18n_003'));return}const ex=document.getElementById('kExpedisi');if(ex)o.expedition=ex.value;const ongEl=document.getElementById('kOngkir');if(ongEl){const _ov=parseFloat(ongEl.value);if(!isNaN(_ov))o.ongkir=_ov;}const resiEl=document.getElementById('kResi');if(resiEl)o.resi=resiEl.value.trim();const noteEl=document.getElementById('kNote');if(noteEl)o.note=noteEl.value.trim();if(o.source!=='admin'&&o.ongkir>0&&!o.payReqAt)o.payReqAt=new Date().toISOString();if(driverEnabled())driverSaveKirimFields(o);o.total=(o.items||[]).reduce((a,i)=>a+i.price*i.qty,0)-(o.kompensasi||0)+(o.ongkir||0);persist('orders');
- const sub=o.items.reduce((a,i)=>a+i.price*i.qty,0),ong=o.ongkir||0;const methods=payMethodsLines();const _pw=settings.payWaitMin||5;
+async function saveKirimDraft(id){const o=orders.find(x=>x.id===id);if(!o)return;if(!can('order')){toast(tr('i18n_003'));return}o.expedition=document.getElementById('kExpedisi').value;const _ov=parseFloat(document.getElementById('kOngkir').value);if(!isNaN(_ov))o.ongkir=_ov;o.resi=document.getElementById('kResi').value.trim();o.note=document.getElementById('kNote').value.trim();if(driverEnabled())driverSaveKirimFields(o);o.total=(o.items||[]).reduce((a,i)=>a+i.price*i.qty,0)-(o.kompensasi||0)+(o.ongkir||0);try{await persist('orders')}catch(e){toast(tr('msg_save_fail_conn'));return}try{renderKasir()}catch(e){}openKirimForm(id);toast(tr('i18n_102'))}
+function onKirimProof(ev,id){const f=ev.target.files[0];if(!f)return;cropFile(f,null,800,0.8,data=>{const o=orders.find(x=>x.id===id);if(!o)return;o.proof=data;o.proofAt=new Date().toISOString();persist('orders');syncTrack(o);openKirimForm(id);toast(tr('i18n_016'))})}
+async function waPayOrder(id){const o=orders.find(x=>x.id===id);if(!o){toast(tr('msg_order_not_found'));return}if(!o.customer||!o.customer.phone){toast(tr('i18n_099'));return}if(!can('order')){toast(tr('i18n_003'));return}
+ if(o.payConfirmed){toast('Pembayaran sudah terverifikasi — detail ongkir tidak bisa direvisi');return}
+ const ex=document.getElementById('kExpedisi');if(ex)o.expedition=ex.value;
+ if(o.source==='katalog'&&(o.expedition==='mydriver'||o.expedition==='toko')){toast('Pengiriman pihak ketiga — pilih ojol/ekspedisi');return}
+ const ongEl=document.getElementById('kOngkir');
+ if(!ongEl||ongEl.value===''||isNaN(parseFloat(ongEl.value))){toast('Isi ongkir simulasi dulu (0 bila gratis)');return}
+ const ong=Math.max(0,parseFloat(ongEl.value));
+ const resiEl=document.getElementById('kResi');if(resiEl)o.resi=resiEl.value.trim();
+ const noteEl=document.getElementById('kNote');if(noteEl)o.note=noteEl.value.trim();
+ if(driverEnabled()&&o.source!=='katalog')driverSaveKirimFields(o);
+ const now=new Date();
+ o.ongkir=ong;o.ongkirSimulasi=ong;o.ongkirStatus='simulasi-terkirim';o.ongkirSumber=o.expedition||'';
+ o.barcodeSentAt=now.toISOString();o.payReqAt=now.toISOString();o.payDeadlineAt=new Date(now.getTime()+10*60*1000).toISOString();
+ o.total=(o.items||[]).reduce((a,i)=>a+i.price*i.qty,0)-(o.kompensasi||0)+ong;
+ o.history=o.history||[];o.history.push({s:'ongkir',ts:now.toISOString(),by:CUR_USER?CUR_USER.name:''});
+ await persist('orders');syncTrack(o);
+ const sub=o.items.reduce((a,i)=>a+i.price*i.qty,0);const methods=payMethodsLines();
  let ph=o.customer.phone.replace(/\D/g,'');if(ph.startsWith('0'))ph='62'+ph.slice(1);
- const msg=`${LANG==='en'?'Hello':'Halo'} ${o.customer.name}!%0A${LANG==='en'?'Order from':'Pesanan dari'} *${shop.name}*:%0A${o.items.map(i=>`- ${i.name} x${i.qty} (${rp(i.price*i.qty)})`).join('%0A')}%0ASubtotal: ${rp(sub)}%0A${LANG==='en'?'Shipping':'Ongkir'}: ${ong?rp(ong):(LANG==='en'?'to follow':'menyusul')}%0A${o.kompensasi?`${LANG==='en'?'Replacement compensation':'Kompensasi penggantian'}: -${rp(o.kompensasi)}%0A`:``}${LANG==='en'?'TOTAL TO PAY':'TOTAL BAYAR'}: *${rp(sub-(o.kompensasi||0)+ong)}*${o.note?`%0A${LANG==='en'?'Note':'Catatan'}: `+encodeURIComponent(o.note):''}${methods.length?`%0A%0A${LANG==='en'?'Payment via':'Pembayaran via'}:%0A${methods.map(m=>'- '+m).join('%0A')}`:''}${methods.length?`%0A%0A${LANG==='en'?'Please pay via one of the methods above, then send payment proof within':'Silakan bayar ke salah satu metode pembayaran di atas, lalu kirim bukti bayar maksimal'} ${_pw} ${LANG==='en'?'minutes of this message.':'menit dari pesan ini.'}`:`%0A%0A${LANG==='en'?'Send payment proof within':'Kirim bukti bayar maksimal'} ${_pw} ${LANG==='en'?'minutes of this message.':'menit dari pesan ini.'}`}%0A${orderMapsUrl(o)?`%0A📍 ${LANG==='en'?'Location':'Lokasi'}: `+orderMapsUrl(o):''}%0A${LANG==='en'?'Thank you':'Terima kasih'} 🙏`;
- window.open('https://wa.me/'+ph+'?text='+msg,'_blank');}
-function markPayConfirmed(id){const o=orders.find(x=>x.id===id);if(!o)return;if(!can('order')){toast(tr('i18n_003'));return}o.payConfirmed=true;o.payConfirmedAt=new Date().toISOString();persist('orders');openKirimForm(id);toast(tr('msg_pay_confirmed_ship'))}
-async function doKirim(id){const o=orders.find(x=>x.id===id);if(!o)return;if(!can('order')){toast(tr('i18n_003'));return}if(o.status!=='diproses'){toast(tr('i18n_104'));return}if(orderPriceMismatch(o).length){toast('Harga item tidak cocok dengan harga produk — periksa dulu 🙏');return}if(o.source!=='admin'&&!o.proof&&!o.payConfirmed){toast(tr('i18n_157'));return}const ex=document.getElementById('kExpedisi');if(ex)o.expedition=ex.value;if(_kCara==='mydriver'){const _ao=driverOngkirFor(o);const _oe=document.getElementById('kOngkir');if(_ao!=null&&_oe&&!(parseFloat(_oe.value)>0))_oe.value=_ao;}const ongEl=document.getElementById('kOngkir');if(ongEl){const _ov=parseFloat(ongEl.value);if(!isNaN(_ov))o.ongkir=_ov;}const resiEl=document.getElementById('kResi');if(resiEl)o.resi=resiEl.value.trim();const noteEl=document.getElementById('kNote');if(noteEl)o.note=noteEl.value.trim();if(driverEnabled()){driverSaveKirimFields(o);if(o.deliveryMethod==='toko'&&!o.kurirId){toast('Pilih kurir toko dulu');return}if(o.deliveryMethod==='mydriver'){driverBroadcastStart(o);o.history.push({s:'broadcast',ts:new Date().toISOString(),by:CUR_USER?CUR_USER.name:''});}if(o.deliveryMethod==='toko'||o.deliveryMethod==='mydriver')o.history.push({s:'kurir',ts:new Date().toISOString(),by:CUR_USER?CUR_USER.name:''});}o.total=(o.items||[]).reduce((a,i)=>a+i.price*i.qty,0)-(o.kompensasi||0)+(o.ongkir||0);o.status='dikirim';o.history.push({s:'dikirim',ts:new Date().toISOString(),by:CUR_USER?CUR_USER.name:''});logAction('Kirim order: '+(o.customer?.name||'-'),'Order');await persist('orders');closeModal();renderKasir();toast(tr('i18n_114'))}
+ const lines=['Halo '+o.customer.name+'!','Pesanan '+(o.no||o.id)+' dari *'+shop.name+'*:',
+   ...o.items.map(i=>'- '+i.name+' x'+i.qty+' ('+rp(i.price*i.qty)+')'),
+   'Subtotal: '+rp(sub),'Ongkir (simulasi '+expName(o.expedition)+'): '+rp(ong)];
+ if(o.kompensasi)lines.push('Kompensasi penggantian: -'+rp(o.kompensasi));
+ lines.push('TOTAL BAYAR: *'+rp(o.total)+'*');
+ if(methods.length){lines.push('','Pembayaran via:',...methods.map(m=>'- '+m));}
+ lines.push('','Scan barcode QRIS di halaman lacak / bayar ke metode di atas, lalu kirim bukti bayar maksimal 10 menit dari pesan ini. Lewat batas pesanan batal otomatis. Pengiriman diproses sesudah pembayaran terverifikasi.');
+ lines.push('Lacak pesanan + barcode: '+trackUrlFor(o));
+ if(o.note)lines.push('Catatan: '+o.note);
+ lines.push('Terima kasih 🙏');
+ window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(lines.join('\n')),'_blank');
+ try{openKirimForm(id);}catch(e){}}
+function markPayConfirmed(id){const o=orders.find(x=>x.id===id);if(!o)return;if(!can('order')){toast(tr('i18n_003'));return}o.payConfirmed=true;o.payConfirmedAt=new Date().toISOString();o.ongkirStatus='lunas';persist('orders');syncTrack(o);openKirimForm(id);toast(tr('msg_pay_confirmed_ship'))}
+async function doKirim(id){const o=orders.find(x=>x.id===id);if(!o)return;if(!can('order')){toast(tr('i18n_003'));return}if(o.status!=='diproses'){toast(tr('i18n_104'));return}if(orderPriceMismatch(o).length){toast('Harga item tidak cocok dengan harga produk — periksa dulu 🙏');return}if(o.source==='katalog'&&!o.payConfirmed){toast('Verifikasi pembayaran dulu sebelum order ojol / kirim');return}if(o.source!=='admin'&&o.source!=='katalog'&&!o.proof&&!o.payConfirmed){toast(tr('i18n_157'));return}const ex=document.getElementById('kExpedisi');if(ex)o.expedition=ex.value;if(_kCara==='mydriver'){const _ao=driverOngkirFor(o);const _oe=document.getElementById('kOngkir');if(_ao!=null&&_oe&&!(parseFloat(_oe.value)>0))_oe.value=_ao;}const ongEl=document.getElementById('kOngkir');if(ongEl){const _ov=parseFloat(ongEl.value);if(!isNaN(_ov))o.ongkir=_ov;}const resiEl=document.getElementById('kResi');if(resiEl)o.resi=resiEl.value.trim();const noteEl=document.getElementById('kNote');if(noteEl)o.note=noteEl.value.trim();if(driverEnabled()){driverSaveKirimFields(o);if(o.deliveryMethod==='toko'&&!o.kurirId){toast('Pilih kurir toko dulu');return}if(o.deliveryMethod==='mydriver'){driverBroadcastStart(o);o.history.push({s:'broadcast',ts:new Date().toISOString(),by:CUR_USER?CUR_USER.name:''});}if(o.deliveryMethod==='toko'||o.deliveryMethod==='mydriver')o.history.push({s:'kurir',ts:new Date().toISOString(),by:CUR_USER?CUR_USER.name:''});}o.total=(o.items||[]).reduce((a,i)=>a+i.price*i.qty,0)-(o.kompensasi||0)+(o.ongkir||0);o.status='dikirim';o.shippedAt=new Date().toISOString();o.history.push({s:'dikirim',ts:new Date().toISOString(),by:CUR_USER?CUR_USER.name:''});logAction('Kirim order: '+(o.customer?.name||'-'),'Order');await persist('orders');syncTrack(o);closeModal();renderKasir();toast(tr('i18n_114'))}
 /* ---------- MY DRIVER — MENU KURIR + TRACKING (code96, Beta) ---------- */
 function renderKurir(){
   const el=document.getElementById('kurirBody');if(!el)return;
@@ -5886,7 +5906,7 @@ function openDriverTrack(id){
   }catch(e){const el=document.getElementById('drvMap');if(el)el.innerHTML='<div class="helpbox">Gagal memuat peta: '+esc(e.message||'periksa koneksi internet')+'.</div>';}},50);
 }
 
-function sweepOrders(){const now=Date.now();let hit=false,_hitCancel=false;orders.forEach(o=>{if(o.status==='diproses'&&o.source!=='admin'&&o.payReqAt&&!o.proof&&!o.payConfirmed){const t=new Date(o.payReqAt).getTime();if(!isNaN(t)&&now-t>(settings.payWaitMin||5)*60*1000){o.status='batal';o.history.push({s:'batal',ts:new Date().toISOString(),by:'Sistem'});o.cancelKind='timeout';o.note=(o.note?o.note+' | ':'')+'Dibatalkan otomatis - bukti bayar tidak dikonfirmasi dalam '+(settings.payWaitMin||5)+' menit';if(!o.stockRestored){o.stockRestored=true;restoreStockForOrder(o,o.items,'Stok kembali (order batal)')}hit=true;_hitCancel=true;}}});orders.forEach(o=>{if(o.driverStatus==='menunggu-pickup'&&o.broadcastStatus==='broadcasting'&&o.broadcastExpiresAt&&now-new Date(o.broadcastExpiresAt).getTime()>0){o.broadcastStatus='timeout';hit=true;}if(o.status==='sampai'&&(o.deliveryMethod==='mydriver'||o.deliveryMethod==='toko')&&!o.customerConfirmed){const _sh=(o.history||[]).filter(x=>x.s==='sampai').pop();if(_sh&&now-new Date(_sh.ts).getTime()>24*60*60*1000){o.customerConfirmed=true;o.history.push({s:'konfirmasi',ts:new Date().toISOString(),by:'Sistem (auto 24 jam)'});hit=true;}}});if(hit){persist('products');persist('stockLogs');persist('orders');if(_hitCancel){const _m=settings.payWaitMin||5;toast(LANG==='en'?'An order was auto-cancelled (no proof after '+_m+' minutes)':'Ada order dibatalkan otomatis (bukti >'+_m+' menit)')}}}
+function sweepOrders(){const now=Date.now();try{applyCustomerReceived();}catch(e){}let hit=false,_hitCancel=false;orders.forEach(o=>{if(o.status==='diproses'&&o.source!=='admin'&&o.payReqAt&&!o.proof&&!o.payConfirmed){const _dl=o.payDeadlineAt?new Date(o.payDeadlineAt).getTime():(new Date(o.payReqAt).getTime()+10*60*1000);const t=_dl;if(!isNaN(t)&&now>t){o.status='batal';o.history.push({s:'batal',ts:new Date().toISOString(),by:'Sistem'});o.cancelKind='timeout';o.note=(o.note?o.note+' | ':'')+'Dibatalkan otomatis - pembayaran belum masuk dalam 10 menit';if(!o.stockRestored){o.stockRestored=true;restoreStockForOrder(o,o.items,'Stok kembali (order batal)')}hit=true;_hitCancel=true;}}});orders.forEach(o=>{if(o.driverStatus==='menunggu-pickup'&&o.broadcastStatus==='broadcasting'&&o.broadcastExpiresAt&&now-new Date(o.broadcastExpiresAt).getTime()>0){o.broadcastStatus='timeout';hit=true;}if(o.status==='sampai'&&(o.deliveryMethod==='mydriver'||o.deliveryMethod==='toko')&&!o.customerConfirmed){const _sh=(o.history||[]).filter(x=>x.s==='sampai').pop();if(_sh&&now-new Date(_sh.ts).getTime()>24*60*60*1000){o.customerConfirmed=true;o.history.push({s:'konfirmasi',ts:new Date().toISOString(),by:'Sistem (auto 24 jam)'});hit=true;}}});if(hit){persist('products');persist('stockLogs');persist('orders');if(_hitCancel){const _m=10;toast(LANG==='en'?'An order was auto-cancelled (no proof after '+_m+' minutes)':'Ada order dibatalkan otomatis (bukti >'+_m+' menit)')}}}
 
 /* ---- v1.0.4 stable: selector sheets, order accordion, debt/graph helpers ---- */
 let ordSecOpen={};
@@ -6106,7 +6126,7 @@ function tiketViewerClose(){const lb=document.getElementById('tiketViewerBox');i
 function tiketViewerPrev(){const arr=tiketViewerMap[tiketViewerKey]||[];if(!arr.length)return;tiketViewerIdx=(tiketViewerIdx-1+arr.length)%arr.length;tiketViewerShow();}
 function tiketViewerNext(){const arr=tiketViewerMap[tiketViewerKey]||[];if(!arr.length)return;tiketViewerIdx=(tiketViewerIdx+1)%arr.length;tiketViewerShow();}
 async function tiketViewerPhotos(t){try{let ph=[];if(t.archived){const adoc=await FB.db.collection('ticketArchives').doc(t.id).get();if(adoc.exists)ph=(adoc.data().attachments||[]).slice();}else{const psnap=await FB.db.collection('tickets').doc(t.id).collection('attachments').get();psnap.forEach(function(d){ph.push(d.data());});}ph.sort(function(a,b){return (a.createdAt||'').localeCompare(b.createdAt||'');});return ph;}catch(e){return [];}}
-function tiketGenNo(){const d=new Date();const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const ch='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';let r='';for(let k=0;k<4;k++)r+=ch[Math.floor(Math.random()*ch.length)];return 'TKT-'+ymd+'-'+r} function orderGenNo(){const d=new Date();const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const ch='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';let r='';for(let k=0;k<4;k++)r+=ch[Math.floor(Math.random()*ch.length)];return 'ORD-'+ymd+'-'+r} function trxGenNo(){const d=new Date();const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const ch='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';let r='';for(let k=0;k<4;k++)r+=ch[Math.floor(Math.random()*ch.length)];return 'TRX-'+ymd+'-'+r}
+function tiketGenNo(){const d=new Date();const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const ch='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';let r='';for(let k=0;k<4;k++)r+=ch[Math.floor(Math.random()*ch.length)];return 'TKT-'+ymd+'-'+r} function orderGenNo(){const d=new Date();const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const ch='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';let r='';for(let k=0;k<6;k++)r+=ch[Math.floor(Math.random()*ch.length)];return 'ORD-'+ymd+'-'+r} function trxGenNo(){const d=new Date();const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');const ch='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';let r='';for(let k=0;k<4;k++)r+=ch[Math.floor(Math.random()*ch.length)];return 'TRX-'+ymd+'-'+r}
 function tiketDataUrlBytes(u){const p=(u||'').indexOf(',');if(p<0)return 0;return Math.round((u.length-p-1)*0.75)}
 function tiketPhotosTotalKB(){return Math.round(tiketPhotos.reduce((a,p)=>a+tiketDataUrlBytes(p.data),0)/1024)}
 function tiketCompressOne(file,cb){imgFileToDataURL(file,800,0.75,function(u1){if(tiketDataUrlBytes(u1)<=200*1024){cb(u1);return}imgFileToDataURL(file,600,0.65,function(u2){if(tiketDataUrlBytes(u2)<=200*1024){cb(u2);return}imgFileToDataURL(file,400,0.6,function(u3){cb(u3)})})})}
@@ -6182,7 +6202,7 @@ async function setOStatus(id,s){const o=orders.find(x=>x.id===id);if(!o)return;i
  if(s==='batal'){openCancelOrderForm(id);return}
  const _prev=o.status;o.status=s;o.history.push({s,ts:new Date().toISOString(),by:CUR_USER?CUR_USER.name:''});
  if(s==='batal'&&_prev!=='batal'&&!o.stockRestored){o.stockRestored=true;(o.items||[]).forEach(it=>{const p=products.find(x=>x.id===it.productId);if(!p)return;p.stock+=it.qty;p.sold=Math.max(0,(p.sold||0)-it.qty);stockLogs.unshift({id:uid(),ts:new Date().toISOString(),productId:it.productId,name:it.name,type:'masuk',qty:it.qty,note:'Stok kembali (order batal)'})});await persist('products');await persist('stockLogs');}
- if(s==='diproses'||s==='dikirim')logAction((s==='diproses'?'Proses order: ':'Kirim order: ')+(o.customer?.name||'-'),'Order');if(!(s==='diproses'&&_prev==='baru'))closeModal();renderKasir();toast('Status: '+ORDER_STATUS[s][0]);persist('orders').then(()=>{if(s==='diproses'&&_prev==='baru')openOrder(id);if(s==='batal')writeOnlineCancelDoc(o)}).catch(()=>{toast(tr('msg_sync_fail_conn'));openOrder(id)});}
+ if(s==='diproses'||s==='dikirim')logAction((s==='diproses'?'Proses order: ':'Kirim order: ')+(o.customer?.name||'-'),'Order');if(!(s==='diproses'&&_prev==='baru'))closeModal();renderKasir();toast('Status: '+ORDER_STATUS[s][0]);persist('orders').then(()=>{syncTrack(o);if(s==='diproses'&&_prev==='baru')openOrder(id);if(s==='batal')writeOnlineCancelDoc(o)}).catch(()=>{toast(tr('msg_sync_fail_conn'));openOrder(id)});}
 /* ---------- PEMBATALAN v1.1.0 ---------- */
 
 /* ---- Audit code66 #1: buka daftar order yang sudah ada (renderKasirOrders) ---- */
@@ -6402,7 +6422,7 @@ async function writeOnlineCancelDoc(o){try{if(MODE!=='cloud'||!FB||!SHOP_ID)retu
 function waOrder(id){const o=orders.find(x=>x.id===id);if(!o||!o.customer?.phone){toast(tr('i18n_099'));return}
  let ph=o.customer.phone.replace(/\D/g,'');if(ph.startsWith('0'))ph='62'+ph.slice(1);
  const _pat=o.customer.patokan||'',_dst=o.customer.distanceKm,_map=orderMapsUrl(o);const _patLine=(_pat||_dst||_map)?`%0APatokan: ${_pat||'-'}${_dst?` (${_dst} km${_dst>5?' \u26A0\uFE0F di luar jangkauan':''})`:''}${_map?`%0AMaps: ${_map}`:''}`:'';
- const[lb]=ORDER_STATUS[o.status]; const msg=`${LANG==='en'?'Hello':'Halo'} ${o.customer?.name||'-'}!%0A${LANG==='en'?'Order from':'Pesanan dari'} *${shop.name}*:%0A${o.no?`${LANG==='en'?'Order number: ':'Nomor order: '}*${o.no}*%0A`:''}${o.items.map(i=>`- ${i.name} x${i.qty} (${rp(i.price*i.qty)})`).join('%0A')}%0ATotal: *${rp(o.total)}*%0AStatus: ${lb}${o.resi?`%0A${LANG==='en'?'Tracking':'Resi'} ${expName(o.expedition)}: ${o.resi}`:''}${_patLine}%0A${LANG==='en'?'Thank you':'Terima kasih'} 🙏`;
+ const[lb]=ORDER_STATUS[o.status]; const msg=`${LANG==='en'?'Hello':'Halo'} ${o.customer?.name||'-'}!%0A${LANG==='en'?'Order from':'Pesanan dari'} *${shop.name}*:%0A${o.no?`${LANG==='en'?'Order number: ':'Nomor order: '}*${o.no}*%0A`:''}${o.items.map(i=>`- ${i.name} x${i.qty} (${rp(i.price*i.qty)})`).join('%0A')}%0ATotal: *${rp(o.total)}*%0AStatus: ${lb}${o.resi?`%0A${LANG==='en'?'Tracking':'Resi'} ${expName(o.expedition)}: ${o.resi}`:''}${o.no?`%0ALacak pesanan: ${trackUrlFor(o)}`:''}${_patLine}%0A${LANG==='en'?'Thank you':'Terima kasih'} 🙏`;
  window.open('https://wa.me/'+ph+'?text='+msg,'_blank');}
 
 //---------------------------------------------------------------------
@@ -9091,7 +9111,7 @@ function catCheckout(total,draft){
   var mapBtn='<button type="button" class="btn btn-outline" style="width:100%;border-color:#16a34a;color:#15803d;font-weight:700;margin-top:6px" onclick="catOpenMapPicker('+total+')">📍 Pilih di Peta</button>';
   var editMapLink=fromMap?'<div style="margin-top:4px"><a href="javascript:void(0)" onclick="catOpenMapPicker('+total+')" style="color:#2563eb;font-weight:700;font-size:13px">📍 Ubah di Peta</a> <span style="font-size:12px;color:#16a34a">✓ Diisi dari peta — lengkapi Patokan di bawah ya</span></div>':'';
   var expOpts=expedisiList().map(function(e){return '<option value="'+e.id+'"'+((d.exp||'')===e.id?' selected':'')+'>'+esc(e.name)+'</option>';}).join('');
-  var drvOngHtml=(pick&&pick.distanceKm!=null)?'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:8px 0">Ongkir My Driver otomatis: <b>'+rp(hitungOngkirDriver(pick.distanceKm))+'</b> · Rp 2.000/km × '+fmtDistKm(pick.distanceKm)+' — ditagihkan saat order dibuat.</div>':'';
+  var drvOngHtml='<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:8px 0"><b>Belum ada ongkir</b> — belum bisa bayar. Ongkir disimulasi merchant dari aplikasi ojol/ekspedisi pihak ketiga, detail + barcode dikirim sesudahnya.'+((pick&&pick.distanceKm!=null)?'<br>Estimasi jarak pembanding: '+fmtDistKm(pick.distanceKm)+' (±'+rp(hitungOngkirDriver(pick.distanceKm))+'), bukan ongkir final.':'')+'</div>';
   openModal(`<h2>${tr('cat_buyer')}</h2>
   <label>${tr('cat_name')}</label><input id="cbName" placeholder="${tr('cat_form_name')}" value="${esc(d.name||'')}">
   <label>${tr('cat_phone')}</label><input id="cbPhone" inputmode="tel" placeholder="0812..." value="${esc(d.phone||'')}">
@@ -9103,9 +9123,9 @@ function catCheckout(total,draft){
   <label>${tr('cat_note')}</label><input id="cbNote" placeholder="${tr('cat_note_ph')}" value="${esc(d.note||'')}">
   <input id="cbWebsite" name="website" autocomplete="off" tabindex="-1" style="display:none" value="">
   <div id="turnstileWidget" style="margin:10px 0 2px"></div>
-  <div style="font-weight:800;font-size:16px;margin:8px 0">${tr('cat_items_total')}: ${rp(total)}</div>
+  <div style="font-weight:800;font-size:16px;margin:8px 0">${tr('cat_items_total')}: ${rp(total)}<div style="font-size:13px;color:#b45309">Ongkir: Belum ada ongkir</div></div>
   <div class="rowbtns"><button class="btn btn-gray" onclick="openCatCart()">${tr('cat_back')}</button><button class="btn btn-green" onclick="catSubmit(${total})">${tr('cat_order_btn')}</button></div>`);catCaptcha.ensure();catCaptcha.renderInto();}
-async function copyOrderId(id){const txt=(id||'').toUpperCase();try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt)}else{throw 0}}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(!ok)throw 0}catch(e2){toast(tr('copy_id_fail'));return}}toast(tr('copy_id_ok'))}function waCatConfirm(){const o=CAT.lastOrder;if(!o||!CAT.shop.phone)return;const n=waNorm(CAT.shop.phone);if(!n)return;const items=o.items.map(i=>'- '+i.name+' x'+i.qty+' ('+rp(i.price*i.qty)+')').join('\n');let msg=(LANG==='en'?'Hello ':'Halo ')+CAT.shop.name+(LANG==='en'?'! I am ':'! Saya ')+o.customer.name+(LANG==='en'?', confirming order ':', konfirmasi pesanan ')+(o.no||o.id.toUpperCase())+':\n'+items+'\nTotal: '+rp(o.total)+(LANG==='en'?'\nShipping: ':'\nEkspedisi: ')+expName(o.expedition);if(o.customer.address)msg+='\n'+(LANG==='en'?'Address: ':'Alamat: ')+o.customer.address;if(o.customer.patokan)msg+='\n'+(LANG==='en'?'Landmark: ':'Patokan: ')+o.customer.patokan;if(o.distanceKm!=null)msg+='\n'+(LANG==='en'?'Distance: ':'Jarak: ')+fmtDistKm(o.distanceKm);if(o.customer.lat&&o.customer.lng)msg+='\n📍 https://maps.google.com/?q='+o.customer.lat+','+o.customer.lng;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank')}
+async function copyOrderId(id){const txt=(id||'').toUpperCase();try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt)}else{throw 0}}catch(e){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(!ok)throw 0}catch(e2){toast(tr('copy_id_fail'));return}}toast(tr('copy_id_ok'))}function waCatConfirm(){const o=CAT.lastOrder;if(!o||!CAT.shop.phone)return;const n=waNorm(CAT.shop.phone);if(!n)return;const items=o.items.map(i=>'- '+i.name+' x'+i.qty+' ('+rp(i.price*i.qty)+')').join('\n');let msg='Halo '+CAT.shop.name+'! Saya '+o.customer.name+', konfirmasi pesanan '+(o.no||o.id)+':\n'+items+'\nSubtotal: '+rp(o.subtotal||o.total)+'\nOngkir: Belum ada ongkir (menunggu simulasi merchant, belum bayar)\nEkspedisi: '+expName(o.expedition)+'\nLacak pesanan: https://mylapak.web.app/track.html?no='+encodeURIComponent(o.no||'');if(o.customer.address)msg+='\nAlamat: '+o.customer.address;if(o.customer.patokan)msg+='\nPatokan: '+o.customer.patokan;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank')}
 async function catSubmit(total){
   if(CAT.holiday){toast(tr('i18n_149'));return}
   var _cv=catCaptcha.verify();if(!_cv.ok){if(_cv.toast)toast(_cv.toast);return;}
@@ -9115,8 +9135,8 @@ async function catSubmit(total){
   const items=Object.keys(CAT.cart).map(id=>{const p=CAT.products.find(x=>x.id===id);if(!p)return null;return{productId:id,name:p.name,price:p.price,buy:p.buy||0,qty:CAT.cart[id]}}).filter(Boolean);
   if(!items.length){toast(tr('i18n_068'));return}
   const _pk=CAT.pickAddr||null;
-  const _catDrvOng=(_pk&&_pk.distanceKm!=null)?hitungOngkirDriver(_pk.distanceKm):0;
-  const o={id:uid(),ts:new Date().toISOString(),date:todayStr(),customer:{name,phone,address:addr,patokan:patokan,lat:_pk?_pk.lat:null,lng:_pk?_pk.lng:null},distanceKm:_pk?_pk.distanceKm:null,items,subtotal:total,ongkir:_catDrvOng,total:total+_catDrvOng,expedition:document.getElementById('cbExp').value,resi:'',note:document.getElementById('cbNote').value.trim(),status:'baru',source:'katalog',no:orderGenNo(),history:[{s:'baru',ts:new Date().toISOString(),by:'katalog'}]};
+  const _catDrvOng=0;
+  const o={id:uid(),ts:new Date().toISOString(),date:todayStr(),customer:{name,phone,address:addr,patokan:patokan,lat:_pk?_pk.lat:null,lng:_pk?_pk.lng:null},distanceKm:_pk?_pk.distanceKm:null,items,subtotal:total,ongkir:_catDrvOng,total:total+_catDrvOng,expedition:document.getElementById('cbExp').value,resi:'',note:document.getElementById('cbNote').value.trim(),status:'baru',source:'katalog',no:orderGenNo(),history:[{s:'baru',ts:new Date().toISOString(),by:'katalog',ongkirStatus:'belum-ada'}]};
 try{
     await CAT.db.runTransaction(async(tx)=>{
       const snaps=[];
@@ -9127,8 +9147,9 @@ try{
     });
     items.forEach(i=>{const p=CAT.products.find(x=>x.id===i.productId);if(p){p.stock-=i.qty;p.sold=(p.sold||0)+i.qty}});
     catCaptcha.noteSubmitted();catCaptcha.resetWidget();CAT.cart={};catBar();renderCatalog();closeModal();closeCatCart();CAT.lastOrder=o;CAT.pickAddr=null;CAT.checkoutOpenedAt=null;
-    openModal(`<div style="text-align:center;padding:20px 0"><div style="font-size:56px">✅</div><h2 style="padding-right:0">${tr('cat_received')}</h2><p style="color:var(--mut);font-size:14px;margin-bottom:6px">${tr('cat_order_thanks')}<b>${esc(name)}</b>${tr('cat_order_fwd')}<b>${esc(CAT.shop.name)}</b>${tr('cat_order_admin')}</p><div class="helpbox">${tr('cat_order_id')}<br><b>${esc(o.no||o.id.toUpperCase())}</b> <button class="btn btn-outline btn-sm" onclick="copyOrderId('${o.no||o.id}')">${tr('cat_copy')}</button></div>${CAT.shop.qris?'<div style="margin:14px auto 4px;max-width:260px"><img class="qris-img" src="'+CAT.shop.qris+'"><div style="font-size:14px;font-weight:700">'+(LANG==='en'?'Scan the QRIS to pay ':'Scan QRIS untuk bayar ')+rp(o.total)+'</div><div style="font-size:12px;color:var(--mut);margin-top:2px">'+(LANG==='en'?'Payment time limit: ':'Batas waktu bayar: ')+((typeof settings!=='undefined'&&settings.payWaitMin)||5)+(LANG==='en'?' minutes':' menit')+'</div></div>':''}${CAT.shop.phone?'<button class="btn btn-green" style="margin-top:10px" onclick="waCatConfirm()">'+tr('cat_wa_confirm')+'</button>':''}<button class="btn btn-gray" style="margin-top:8px" onclick="closeModal()">${tr('cat_shop_again')}</button></div>`);
-  }catch(e){
+    try{writeTrackSnapshot(Object.assign({},o,{shopId:CAT.shopId,shopName:CAT.shop.name}));}catch(e){}
+    openModal(`<div style="text-align:center;padding:20px 0"><div style="font-size:56px">✅</div><h2 style="padding-right:0">${tr('cat_received')}</h2><p style="color:var(--mut);font-size:14px;margin-bottom:6px">${tr('cat_order_thanks')}<b>${esc(name)}</b>${tr('cat_order_fwd')}<b>${esc(CAT.shop.name)}</b>${tr('cat_order_admin')}</p><div class="helpbox">${tr('cat_order_id')}<br><b>${esc(o.no||o.id.toUpperCase())}</b> <button class="btn btn-outline btn-sm" onclick="copyOrderId('${o.no||o.id}')">${tr('cat_copy')}</button></div><div class="helpbox" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412"><b>Belum ada ongkir</b> — belum bisa bayar, jangan bayar dulu. Merchant simulasi ongkir ojol/ekspedisi pihak ketiga, lalu detail ongkir + barcode muncul di halaman lacak + WA. Timer bayar 10 menit mulai saat detail dikirim.</div><div style="font-weight:800;margin:10px 0">Subtotal: ${rp(o.subtotal||o.total)}</div><a class="btn btn-green" style="display:block;text-decoration:none;margin-top:10px" href="https://mylapak.web.app/track.html?no=${encodeURIComponent(o.no||'')}">Lacak Pesanan</a>${CAT.shop.phone?'<button class="btn btn-outline" style="margin-top:8px;width:100%" onclick="waCatConfirm()">'+tr('cat_wa_confirm')+'</button>':''}<button class="btn btn-gray" style="margin-top:8px;width:100%" onclick="closeModal()">${tr('cat_shop_again')}</button></div>`);
+   }catch(e){
     if(String(e.message||'').indexOf('NO_STOCK:')===0)toast(LANG==='en'?'Not enough stock for '+e.message.slice(9)+', please reduce the quantity 🙏':'Stok '+e.message.slice(9)+' tidak cukup, kurangi jumlahnya 🙏');
     else if(e.message==='NO_PROD')toast(LANG==='en'?'A product is no longer available 🙏':'Ada produk yang sudah tidak tersedia 🙏');
     else{console.error('[catSubmit] checkout gagal:',{code:(e&&e.code)||'',message:(e&&e.message)||String(e),stack:(e&&e.stack)||''});toast(tr('i18n_115'));} // LOG 21 Nov: error asli dicatat — dulu ditelan bulat-bulat (rules tolak sold) tanpa log
