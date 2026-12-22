@@ -108,7 +108,7 @@ textarea{min-height:70px;resize:vertical}
 .promo-box h3{margin:0 0 4px;color:var(--ink);font-size:16px}
 .promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;margin-top:12px}
 .promo-grid .pk-opt{height:100%;box-sizing:border-box;margin:0}
-@media(max-width:560px){.promo-grid .pk-opt{padding:11px;gap:8px}.promo-grid .pk-opt b{font-size:13.5px}.promo-grid .pk-opt .pr{font-size:11.5px}}
+@media(max-width:560px){.promo-grid{gap:8px}.promo-grid .pk-opt{padding:14px 11px;gap:8px;align-items:flex-start}.promo-grid .pk-opt b{font-size:13.5px;line-height:1.35}.promo-grid .pk-opt .pr{font-size:11.5px;line-height:1.4;margin-top:3px}}
 .promo-grid .pk-opt input{flex:none}
 .code-row{display:flex;gap:10px;margin-top:12px}.code-row input{flex:1;text-transform:uppercase;min-width:0}
 .btn-cek{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--font)}
@@ -162,10 +162,10 @@ textarea{min-height:70px;resize:vertical}
         <h3>Promo Referral <span class="mut" style="font-weight:400;font-size:13px">(opsional)</span></h3>
         <p class="mut" style="margin:0">Pilih skema bonusnya dulu. Sesudah pilih, baru masukin kode referral dari admin.</p>
         <div class="promo-grid" id="promoGrid">
-          <label class="pk-opt on"><input type="radio" name="promo" value="0" checked onchange="pilihPromo()"><span><b>Tanpa promo</b><div class="pr">Harga normal sesuai paket</div></span></label>
-          <label class="pk-opt"><input type="radio" name="promo" value="3" onchange="pilihPromo()"><span><b>Bayar 3 bulan, bonus gratis 1 bulan</b><div class="pr">Bayar Rp150.000 · aktif total 4 bulan</div></span></label>
-          <label class="pk-opt"><input type="radio" name="promo" value="6" onchange="pilihPromo()"><span><b>Bayar 6 bulan, bonus gratis 2 bulan</b><div class="pr">Bayar Rp300.000 · aktif total 8 bulan</div></span></label>
-          <label class="pk-opt"><input type="radio" name="promo" value="9" onchange="pilihPromo()"><span><b>Bayar 9 bulan, bonus gratis 3 bulan</b><div class="pr">Bayar Rp450.000 · aktif total 12 bulan</div></span></label>
+          <label class="pk-opt on"><input type="radio" name="promo" value="0" checked onchange="pilihPromo()"><span><b>Tanpa promo</b><div class="pr">Harga normal</div></span></label>
+          <label class="pk-opt"><input type="radio" name="promo" value="3" onchange="pilihPromo()"><span><b>Bayar 3 + bonus 1</b><div class="pr">Rp150rb · total 4 bln</div></span></label>
+          <label class="pk-opt"><input type="radio" name="promo" value="6" onchange="pilihPromo()"><span><b>Bayar 6 + bonus 2</b><div class="pr">Rp300rb · total 8 bln</div></span></label>
+          <label class="pk-opt"><input type="radio" name="promo" value="9" onchange="pilihPromo()"><span><b>Bayar 9 + bonus 3</b><div class="pr">Rp450rb · total 12 bln</div></span></label>
         </div>
         <div id="codeArea" style="display:none">
           <label style="margin-top:16px">Kode Referral <span class="req">*</span></label>
