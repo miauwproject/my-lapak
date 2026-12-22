@@ -339,6 +339,21 @@ footer{background:var(--navy-deep);color:#94a3b8;padding:44px 0 30px;margin-top:
   .rv{opacity:1;transform:none}
 }
 </style>
+<style>
+/* banner-10font: 10 font OFL self-host */
+@font-face{font-family:'BN Poppins';src:url('https://miauw-project-administrator.web.app/fonts/banner/poppins-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'BN Poppins';src:url('https://miauw-project-administrator.web.app/fonts/banner/poppins-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'BN Montserrat';src:url('https://miauw-project-administrator.web.app/fonts/banner/montserrat-400.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'BN Bebas';src:url('https://miauw-project-administrator.web.app/fonts/banner/bebas-neue-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'BN Playfair';src:url('https://miauw-project-administrator.web.app/fonts/banner/playfair-display-400.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'BN Fredoka';src:url('https://miauw-project-administrator.web.app/fonts/banner/fredoka-400.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'BN Pacifico';src:url('https://miauw-project-administrator.web.app/fonts/banner/pacifico-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'BN Dancing';src:url('https://miauw-project-administrator.web.app/fonts/banner/dancing-script-400.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'BN Oswald';src:url('https://miauw-project-administrator.web.app/fonts/banner/oswald-400.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'BN SpaceMono';src:url('https://miauw-project-administrator.web.app/fonts/banner/space-mono-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'BN SpaceMono';src:url('https://miauw-project-administrator.web.app/fonts/banner/space-mono-700.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'BN AlfaSlab';src:url('https://miauw-project-administrator.web.app/fonts/banner/alfa-slab-one-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+</style>
 </head>
 <body>
 <!-- ================= NAV ================= -->
@@ -376,6 +391,140 @@ footer{background:var(--navy-deep);color:#94a3b8;padding:44px 0 30px;margin-top:
   <div class="wrap hero-in">
     <span class="eyebrow rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Aplikasi Kasir Warung &amp; UMKM</span>
     <h1 class="rv rv-d1">Aplikasi kasir warung,<br><span class="hl">naik kelas.</span></h1>
+<!-- Banner iklan auto-slide auto-layout adaptif PC/HP (antara title & deskripsi), data Dashboard Administrator -->
+<style>
+/* Auto layout adaptif PC/HP pola hero slider Biznet: lebar penuh maks 1120,
+   tinggi tumbuh ikut isi teks, teks/tombol/gambar tidak kepotong. */
+.miauw-banner-wrap{width:min(1120px,calc(100vw - 40px));margin:24px auto 28px;padding:0;
+position:relative;left:50%;transform:translateX(-50%)}
+.miauw-banner{position:relative;width:100%;border-radius:22px;overflow:hidden;color:#fff;
+box-shadow:0 18px 44px rgba(15,23,42,.30);display:none;transition:height .55s ease}
+.miauw-banner .track{display:flex;align-items:flex-start;transition:transform .55s ease}
+.miauw-banner .slide{min-width:100%;position:relative;display:flex;align-items:center;
+gap:clamp(18px,3vw,28px);overflow:hidden;background-size:cover;background-position:center;
+box-sizing:border-box;text-align:left;min-height:clamp(238px,26.8vw,300px);
+padding:clamp(28px,3.6vw,40px) clamp(24px,5vw,56px)}
+.miauw-banner .slide:before{content:'';position:absolute;width:380px;height:380px;border-radius:50%;
+background:rgba(255,255,255,.10);right:-70px;top:-170px}
+.miauw-banner .txt{position:relative;z-index:2;flex:1 1 auto;min-width:0;max-width:660px}
+/* slide-gambar-utuh Lapak: gambar promo tampil penuh 1120x300, tanpa overlay teks/tombol/logo/gradient */
+.miauw-banner .slide.imgonly{padding:0;min-height:0;aspect-ratio:1120/300;display:block;background:#0b1e3a}
+.miauw-banner .slide.imgonly:before{display:none}
+.miauw-banner .imglink{display:block;width:100%;height:100%}
+.miauw-banner .imglink img{display:block;width:100%;height:100%;object-fit:contain}
+.miauw-banner.imgonly-on .count{display:none}
+.miauw-banner.imgonly-on .dots{left:14px;transform:none;bottom:10px;background:rgba(15,23,42,.45);padding:5px 8px;border-radius:999px}
+.miauw-banner small{letter-spacing:2.6px;font-size:calc(11.5px*var(--bn-ks,1));font-weight:900;opacity:.92;
+overflow-wrap:break-word}
+.miauw-banner .slide b{font-size:calc(clamp(20px,3.4vw,36px)*var(--bn-ts,1));line-height:1.16;display:block;
+margin:7px 0 9px;overflow-wrap:break-word}
+.miauw-banner .slide p{font-size:calc(clamp(13px,1.6vw,16.5px)*var(--bn-xs,1));line-height:1.5;opacity:.95;margin:0;
+overflow-wrap:break-word}
+.miauw-banner .bbtn{display:inline-block;background:#fff;color:#1d4ed8;font-weight:900;
+padding:12px 28px;border-radius:999px;margin-top:18px;font-size:calc(15.5px*var(--bn-bs,1));text-decoration:none;
+box-shadow:0 8px 22px rgba(0,0,0,.25);max-width:100%;box-sizing:border-box;
+white-space:normal;text-align:center;overflow-wrap:break-word}
+.miauw-banner .art{margin-left:auto;position:relative;z-index:2;flex:none;
+width:clamp(140px,18vw,208px);aspect-ratio:1;border-radius:50%;
+background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);
+display:flex;align-items:center;justify-content:center}
+.miauw-banner .art img{width:67%;height:67%;object-fit:cover;border-radius:24%}
+.miauw-banner .dots{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;
+display:flex;gap:7px;z-index:3}
+.miauw-banner .dots i{width:9px;height:9px;border-radius:99px;background:rgba(255,255,255,.45);
+cursor:pointer;transition:all .3s}
+.miauw-banner .dots i.on{width:27px;background:#fff}
+.miauw-banner .count{position:absolute;right:18px;top:16px;z-index:3;
+background:rgba(15,23,42,.55);color:#fff;font-size:12.5px;font-weight:800;
+padding:5px 12px;border-radius:999px}
+.miauw-banner .arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+width:42px;height:42px;border-radius:50%;border:0;background:rgba(15,23,42,.42);
+color:#fff;font-size:22px;cursor:pointer;line-height:1}
+.miauw-banner .arrow.prev{left:14px}.miauw-banner .arrow.next{right:14px}
+@media(max-width:760px){
+.miauw-banner-wrap{width:calc(100vw - 32px);margin:20px auto 24px}
+.miauw-banner{border-radius:18px}
+.miauw-banner .slide{min-height:262px;padding:28px 22px 46px}
+.miauw-banner .slide.imgonly{min-height:0;padding:0}
+.miauw-banner .art{display:none}
+.miauw-banner .arrow{display:none}
+.miauw-banner .slide b{font-size:calc(clamp(20px,6vw,26px)*var(--bn-ts,1))}
+.miauw-banner .slide p{font-size:calc(14px*var(--bn-xs,1))}
+.miauw-banner .bbtn{padding:11px 22px;font-size:calc(14.5px*var(--bn-bs,1));margin-top:14px}
+.miauw-banner .dots{bottom:14px}}
+@media(max-width:400px){
+.miauw-banner .slide{padding:24px 18px 44px;min-height:248px}
+.miauw-banner .bbtn{padding:11px 18px}}
+</style>
+<div class="miauw-banner-wrap"><div class="miauw-banner" id="miauwBanner" aria-label="Banner promosi"></div></div>
+<script>
+(function(){
+ var BGS=['linear-gradient(100deg,#0b1e3a,#1d4ed8 58%,#2563eb)','linear-gradient(100deg,#082f49,#0369a1 58%,#0ea5e9)','linear-gradient(100deg,#1e1b4b,#4338ca 58%,#6366f1)'];
+ function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ var BN_FONTS={ standar:'', poppins:"font-family:'BN Poppins',system-ui,sans-serif;", montserrat:"font-family:'BN Montserrat',system-ui,sans-serif;", bebas:"font-family:'BN Bebas',system-ui,sans-serif;letter-spacing:.6px;", playfair:"font-family:'BN Playfair',system-ui,sans-serif;", fredoka:"font-family:'BN Fredoka',system-ui,sans-serif;", pacifico:"font-family:'BN Pacifico',system-ui,sans-serif;", dancing:"font-family:'BN Dancing',system-ui,sans-serif;", oswald:"font-family:'BN Oswald',system-ui,sans-serif;letter-spacing:.3px;", spacemono:"font-family:'BN SpaceMono',system-ui,sans-serif;", alfaslab:"font-family:'BN AlfaSlab',system-ui,sans-serif;letter-spacing:.2px;", elegan:"font-family:'BN Playfair',Georgia,serif;", tegas:"font-family:'BN Bebas','Arial Black',sans-serif;letter-spacing:.6px;", bulat:"font-family:'BN Fredoka',system-ui,sans-serif;", mesintik:"font-family:'BN SpaceMono',monospace;", miring:'font-style:italic;'};
+ function bnFontCss(s){var c=/^#[0-9a-fA-F]{6}$/.test(s.fontColor||'')?s.fontColor:'#ffffff';
+  return 'color:'+c+';'+(BN_FONTS[s.fontStyle]||'')} /* banner-font */
+ /* banner-per-section: warna/font/ukuran kicker-judul-teks-tombol */
+ function bnSecCss(s,sec){var c=s[sec+'Color'];
+  if(!/^#[0-9a-fA-F]{6}$/.test(c||''))c=sec==='btn'?'':(/^[#][0-9a-fA-F]{6}$/.test(s.fontColor||'')?s.fontColor:'#ffffff');
+  var f=BN_FONTS[s[sec+'Font']]!==undefined&&s[sec+'Font']?BN_FONTS[s[sec+'Font']]:(BN_FONTS[s.fontStyle]||'');
+  return (c?'color:'+c+';':'')+f}
+ function bnSecVars(s){var z=function(sec){var n=Math.round(+s[sec+'Size']||100);
+   return Math.max(50,Math.min(200,n))/100};
+  return '--bn-ks:'+z('kicker')+';--bn-ts:'+z('title')+';--bn-xs:'+z('text')+';--bn-bs:'+z('btn')+';'}
+ fetch('https://miauw-project-administrator-default-rtdb.asia-southeast1.firebasedatabase.app/promo/banners/lapak.json')
+ .then(function(r){return r.json()}).then(function(d){
+  if(!d||!d.slides)return;
+  var slides=Object.keys(d.slides).map(function(k){return d.slides[k]})
+   .filter(function(s){return s&&s.active&&(s.title||s.imageUrl)})
+   .sort(function(a,b){return (a.order||0)-(b.order||0)});
+  if(!slides.length)return;
+  var box=document.getElementById('miauwBanner');if(!box)return;
+  box.innerHTML='<div class="track">'+slides.map(function(s){
+   var img=s.imageUrl&&/^(https:\/\/|data:image\/)/.test(s.imageUrl)?s.imageUrl:'';
+   var href=/^(https:\/\/|#|daftar\.html)/.test(s.btnUrl||'')?s.btnUrl:'daftar.html';
+   if(img){var alt=(s.title&&s.title!=='Judul slide baru')?s.title:'Promo My Lapak';
+    return '<section class="slide imgonly"><a class="imglink" href="'+esc(href)+'"><img src="'+esc(img)+'" alt="'+esc(alt)+'"></a></section>';}
+   var bg='background:'+(BGS[s.bg||0]||BGS[0]);
+   return '<section class="slide" style="'+bg+';'+bnFontCss(s)+bnSecVars(s)+'"><div class="txt"><small style="'+bnSecCss(s,'kicker')+'">'+esc(s.kicker||'')+'</small>'+
+    '<b style="'+bnSecCss(s,'title')+'">'+esc(s.title||'')+'</b><p style="'+bnSecCss(s,'text')+'">'+esc(s.text||'')+'</p>'+
+    '<a class="bbtn" style="'+bnSecCss(s,'btn')+'" href="'+esc(href)+'">'+esc(s.btnText||'Lihat Promo')+'</a></div>'+
+    '<div class="art"><img src="my-lapak-logo.png" alt=""></div></section>';
+  }).join('')+'</div>'+
+  (slides.length>1?'<span class="count">1 / '+slides.length+'</span>'+
+   '<button class="arrow prev" type="button" aria-label="Sebelumnya">&#8249;</button>'+
+   '<button class="arrow next" type="button" aria-label="Berikutnya">&#8250;</button>'+
+   '<div class="dots">'+slides.map(function(_,i){return '<i data-i="'+i+'"'+(i?'':' class="on"')+'></i>'}).join('')+'</div>':'');
+  box.style.display='block';
+  var trackEl=box.querySelector('.track');
+  function bnHeight(i){var el=trackEl&&trackEl.children[i];if(el){box.style.height=el.offsetHeight+'px';box.classList.toggle('imgonly-on',el.classList.contains('imgonly'));}}
+  bnHeight(0);
+  window.addEventListener('resize',function(){bnHeight(box._bnIdx||0)});
+  if(slides.length<2)return;
+  var idx=0,timer=null,speed=Math.min(15,Math.max(2,d.speed||4))*1000;
+  var track=box.querySelector('.track'),count=box.querySelector('.count'),
+      dots=box.querySelectorAll('.dots i');
+  function go(i){idx=(i+slides.length)%slides.length;box._bnIdx=idx;bnHeight(idx);
+   track.style.transform='translateX(-'+(idx*100)+'%)';
+   count.textContent=(idx+1)+' / '+slides.length;
+   dots.forEach(function(el,j){el.classList.toggle('on',j===idx)});}
+  function play(){stop();timer=setInterval(function(){go(idx+1)},speed)}
+  function stop(){if(timer)clearInterval(timer)}
+  box.querySelector('.next').onclick=function(){go(idx+1);play()};
+  box.querySelector('.prev').onclick=function(){go(idx-1);play()};
+  dots.forEach(function(el){el.onclick=function(){go(+el.dataset.i);play()}});
+  box.addEventListener('mouseenter',stop);box.addEventListener('mouseleave',play);
+  var tx=null;
+  box.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;stop()},{passive:true});
+  box.addEventListener('touchend',function(e){
+   if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;
+   if(Math.abs(dx)>42)go(idx+(dx<0?1:-1));tx=null;play();},{passive:true});
+  play();
+ }).catch(function(){});
+
+})();
+</script>
     <p class="lead rv rv-d2">My Lapak: <b>jualan, stok, laporan, dan toko online</b> — tetap jalan tanpa internet, di HP maupun browser. Warung tetap buka, catatan tetap rapi.</p>
     <div class="hero-cta rv rv-d3">
       <a class="btn btn-blue" href="https://mylapak.web.app/register" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-4.5A1 1 0 0 1 5.5 4h13a1 1 0 0 1 1 1.5L21 9M3 9v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9M3 9h18M9 21v-6h6v6"/></svg> Coba Gratis 7 Hari</a>

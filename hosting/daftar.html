@@ -102,6 +102,16 @@ textarea{min-height:70px;resize:vertical}
   .page-head p{font-size:15px}
   .card{padding:22px 18px;border-radius:18px}
 }
+.promo-box{border:1.5px dashed #93C5FD;background:#F8FAFF;border-radius:16px;padding:16px;margin-top:14px}
+.promo-box h3{margin:0 0 4px;color:var(--ink);font-size:16px}
+.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:560px){.promo-grid{grid-template-columns:1fr}}
+.code-row{display:flex;gap:10px;margin-top:12px}.code-row input{flex:1;text-transform:uppercase;min-width:0}
+.btn-cek{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--font)}
+.btn-cek:disabled{opacity:.6;cursor:wait}
+.okmsg{display:none;margin-top:10px;background:var(--green-bg);color:#166534;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;line-height:1.5}
+.okmsg.bad{background:#fee2e2;color:#991b1b}
+.badge{display:inline-block;background:#DBEAFE;color:#1D4ED8;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;margin-left:6px;vertical-align:2px}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
@@ -140,8 +150,25 @@ textarea{min-height:70px;resize:vertical}
       <label>Paket yang diinginkan <span class="req">*</span></label>
       <div class="pk" id="pkList">
         <label class="pk-opt on"><input type="radio" name="paket" value="trial" checked onchange="hitungEstimasi()"><span><b>Trial — Gratis 7 hari</b><div class="pr">Maks 1 HP · semua fitur · tanpa kartu kredit</div></span></label>
+        <label class="pk-opt"><input type="radio" name="paket" value="langganan1" onchange="hitungEstimasi()"><span><b>Langganan 1 bulan — Rp50rb</b><span class="badge">BARU</span><div class="pr">Bayar Rp50.000 · aktif 1 bulan · maks 5 HP · tanpa promo referral</div></span></label>
+        <label class="pk-opt"><input type="radio" name="paket" value="langganan3" onchange="hitungEstimasi()"><span><b>Langganan 3 bulan — Rp150rb</b><div class="pr">Rp50rb/bulan × 3 · maks 5 HP · termasuk update + bantuan</div></span></label>
         <label class="pk-opt"><input type="radio" name="paket" value="putus" onchange="hitungEstimasi()"><span><b>Beli Putus — Rp350rb</b><div class="pr">Sekali bayar · maks 3 HP · app jalan selamanya</div></span></label>
-        <label class="pk-opt"><input type="radio" name="paket" value="langganan" onchange="hitungEstimasi()"><span><b>Langganan — Rp50rb / bulan</b><div class="pr">Bayar per 3 bulan (Rp150rb) di muka · maks 5 HP · termasuk update + bantuan</div></span></label>
+      </div>
+      <div class="promo-box" id="promoBox">
+        <h3>Promo Referral <span class="mut" style="font-weight:400;font-size:13px">(opsional)</span></h3>
+        <p class="mut" style="margin:0">Pilih skema bonusnya dulu. Sesudah pilih, baru masukin kode referral dari admin.</p>
+        <div class="promo-grid" id="promoGrid">
+          <label class="pk-opt on"><input type="radio" name="promo" value="0" checked onchange="hitungEstimasi()"><span><b>Tanpa promo</b><div class="pr">Harga normal sesuai paket</div></span></label>
+          <label class="pk-opt"><input type="radio" name="promo" value="3" onchange="hitungEstimasi()"><span><b>Bayar 3 bulan, bonus gratis 1 bulan</b><div class="pr">Bayar Rp150.000 · aktif total 4 bulan</div></span></label>
+          <label class="pk-opt"><input type="radio" name="promo" value="6" onchange="hitungEstimasi()"><span><b>Bayar 6 bulan, bonus gratis 2 bulan</b><div class="pr">Bayar Rp300.000 · aktif total 8 bulan</div></span></label>
+          <label class="pk-opt"><input type="radio" name="promo" value="9" onchange="hitungEstimasi()"><span><b>Bayar 9 bulan, bonus gratis 3 bulan</b><div class="pr">Bayar Rp450.000 · aktif total 12 bulan</div></span></label>
+        </div>
+        <div id="codeArea" style="display:none">
+          <label style="margin-top:16px">Kode Referral <span class="req">*</span></label>
+          <div class="code-row"><input id="dKode" placeholder="cth MLP3-XXXXXX" autocomplete="off" oninput="promoState.valid=false;promoState.code='';var m=document.getElementById('promoMsg');if(m)m.style.display='none'"><button class="btn-cek" id="dCekBtn" type="button" onclick="cekKode()">Cek Kode</button></div>
+          <div class="okmsg" id="promoMsg"></div>
+          <p class="mut" style="margin:8px 0 0">Kode hanya bisa dicek, tidak bisa dibuat dari form ini. Minta kode ke admin My Lapak.</p>
+        </div>
       </div>
       <div class="est" id="dEstimasi">Perkiraan biaya: Gratis — masa Trial 7 hari.</div>
       <label>Alamat toko <span class="mut">(opsional)</span></label>
@@ -189,19 +216,70 @@ var CFG = {apiKey:'AIzaSyCEnJ3GoapTR6zSeUf1FSemYjex5LRcEp8', authDomain:'toko-mo
 </script>
 <script>
 function $(id){ return document.getElementById(id); }
+/* daftar-langganan1-referral-23des: paket 1 bulan + promo referral pilih skema dulu */
 function paketDipilih(){ var r = document.querySelector('input[name="paket"]:checked'); return r ? r.value : 'trial'; }
-var MAX_HP = {trial:1, putus:3, langganan:5};
+function promoDipilih(){ var r = document.querySelector('input[name="promo"]:checked'); return r ? parseInt(r.value,10)||0 : 0; }
+var MAX_HP = {trial:1, langganan1:5, langganan3:5, putus:3};
+var NOMINAL = {trial:0, langganan1:50000, langganan3:150000, putus:350000};
+var PROMO = {3:{pay:3,free:1,total:4,nominal:150000},6:{pay:6,free:2,total:8,nominal:300000},9:{pay:9,free:3,total:12,nominal:450000}};
+var promoState = {code:'', valid:false, pay:0};
+function rp(n){ return 'Rp' + Number(n||0).toLocaleString('id-ID'); }
 function hitungEstimasi(){
+  var pr = promoDipilih();
+  if (pr > 0 && paketDipilih() !== 'langganan3') {
+    document.querySelector('input[name="paket"][value="langganan3"]').checked = true;
+  }
   var p = paketDipilih();
   $('dJml').value = MAX_HP[p] || 1;
   var t = '';
-  if (p === 'trial') t = 'Perkiraan biaya: Gratis — masa Trial 7 hari.';
-  else if (p === 'putus') t = 'Perkiraan biaya: Rp350.000 sekali bayar (maks 3 HP).';
-  else t = 'Perkiraan biaya: Rp150.000 per 3 bulan (Rp50rb / bulan × 3, maks 5 HP).';
+  if (pr > 0) { var x = PROMO[pr]; t = 'Perkiraan biaya: ' + rp(x.nominal) + ' — bayar ' + x.pay + ' bulan + bonus gratis ' + x.free + ' bulan, aktif total ' + x.total + ' bulan bila kode valid (maks 5 HP).'; }
+  else if (p === 'trial') t = 'Perkiraan biaya: Gratis — masa Trial 7 hari (maks 1 HP).';
+  else if (p === 'langganan1') t = 'Perkiraan biaya: Rp50.000 untuk 1 bulan (maks 5 HP). Paket 1 bulan tanpa promo referral.';
+  else if (p === 'langganan3') t = 'Perkiraan biaya: Rp150.000 per 3 bulan (maks 5 HP).';
+  else t = 'Perkiraan biaya: Rp350.000 sekali bayar (maks 3 HP).';
   $('dEstimasi').textContent = t;
-  document.querySelectorAll('.pk-opt').forEach(function(el){
+  document.querySelectorAll('#pkList .pk-opt, #promoGrid .pk-opt').forEach(function(el){
     el.classList.toggle('on', el.querySelector('input').checked);
   });
+  $('codeArea').style.display = pr > 0 ? 'block' : 'none';
+  if (!promoState.valid || promoState.pay !== pr) { promoState.valid = false; promoState.code = ''; var m = $('promoMsg'); if (m) m.style.display = 'none'; }
+}
+function promoMsgTampil(txt, ok){
+  var m = $('promoMsg'); if (!m) return;
+  m.textContent = txt; m.className = 'okmsg' + (ok ? '' : ' bad'); m.style.display = 'block';
+}
+async function validasiKodePromo(code, pr){
+  if (!window.firebase) throw new Error('Firebase belum termuat — cek koneksi internet lalu coba lagi.');
+  if (!firebase.apps.length) firebase.initializeApp(CFG);
+  var snap = await firebase.firestore().collection('promoCodes').doc(code).get();
+  if (!snap.exists) return {ok:false, msg:'Kode referral tidak ditemukan. Cek lagi kodenya, atau minta kode ke admin My Lapak.'};
+  var d = snap.data() || {};
+  if (d.cancelled || d.active === false) return {ok:false, msg:'Kode referral ini sudah dibatalkan dan tidak bisa dipakai.'};
+  var pay = Number(d.payMonths), free = Number(d.freeMonths);
+  if (!PROMO[pay] || PROMO[pay].free !== free) return {ok:false, msg:'Kode referral ini skemanya tidak dikenal (wajib bayar 3+1, 6+2, atau 9+3 bulan).'};
+  if (pay !== pr) return {ok:false, msg:'Kode ini untuk skema Bayar ' + pay + ' bulan, bonus gratis ' + free + ' bulan — bukan skema Bayar ' + pr + ' bulan yang kamu pilih. Pilih skema Bayar ' + pay + ' bulan di atas, atau pakai kode lain.'};
+  if (d.validUntil && Date.parse(d.validUntil) < Date.now() - 864e5) return {ok:false, msg:'Kode referral ini sudah lewat masa berlakunya.'};
+  var quota = Number(d.quota), used = Number(d.usedCount) || 0;
+  if (!Number.isInteger(quota) || quota < 1 || used >= quota) return {ok:false, msg:'Kuota kode referral ini sudah penuh. Minta kode lain ke admin My Lapak.'};
+  return {ok:true, skema:PROMO[pr]};
+}
+async function cekKode(){
+  var pr = promoDipilih();
+  var code = $('dKode').value.trim().toUpperCase(); $('dKode').value = code;
+  promoState.valid = false; promoState.code = '';
+  if (pr <= 0) { promoMsgTampil('Pilih skema bonus dulu di atas, baru cek kode.', false); return false; }
+  if (!code) { promoMsgTampil('Isi kode referral dulu.', false); return false; }
+  var btn = $('dCekBtn'); btn.disabled = true; btn.textContent = 'Mengecek…';
+  try {
+    var r = await validasiKodePromo(code, pr);
+    if (!r.ok) { promoMsgTampil(r.msg, false); return false; }
+    promoState = {code:code, valid:true, pay:pr};
+    promoMsgTampil('Kode valid — bonus gratis ' + r.skema.free + ' bulan. Bayar ' + rp(r.skema.nominal) + ', masa aktif total ' + r.skema.total + ' bulan.', true);
+    return true;
+  } catch(e) {
+    promoMsgTampil('Gagal mengecek kode: ' + (e.message || e) + ' — coba lagi.', false);
+    return false;
+  } finally { btn.disabled = false; btn.textContent = 'Cek Kode'; }
 }
 /* ============ PICKER ALAMAT WILAYAH ============ */
 var API = 'https://www.emsifa.com/api-wilayah-indonesia/api';
@@ -329,18 +407,28 @@ async function kirimDaftar(ev){
       jml = parseInt($('dJml').value, 10) || 0, paket = paketDipilih();
   if (!nama || !owner || !email || !hp || !jml) { err.textContent = 'Lengkapi semua kolom bertanda *.'; return false; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Format email tidak valid.'; return false; }
-  if (paket === 'trial' && jml > 1) { err.textContent = 'Trial maks 1 HP. Pilih Beli Putus untuk 2–3 HP.'; return false; }
-  if (paket === 'putus' && jml > 3) { err.textContent = 'Beli Putus maks 3 HP. Pilih Langganan untuk 4–5 HP.'; return false; }
-  if (paket === 'langganan' && jml > 5) { err.textContent = 'Langganan maks 5 HP.'; return false; }
+  if (!MAX_HP[paket] || jml !== MAX_HP[paket]) { err.textContent = 'Jumlah HP tidak sesuai paket. Muat ulang halaman lalu pilih paket lagi.'; return false; }
+  var pr = promoDipilih();
+  if (pr > 0 && paket !== 'langganan3') { err.textContent = 'Promo referral hanya untuk Langganan (bayar 3/6/9 bulan).'; return false; }
   var alamat = alamatGabungan();
   if (alamat.length > 200) { err.textContent = 'Alamat lebih dari 200 karakter (' + alamat.length + ') — persingkat detail alamat.'; return false; }
   var btn = $('dBtn'); btn.disabled = true; btn.textContent = 'Mengirim…';
   try {
+    var promoCode = '', promoPay = 0, promoFree = 0, promoTotal = 0, nominal = NOMINAL[paket];
+    if (pr > 0) {
+      var codeNow = $('dKode').value.trim().toUpperCase();
+      if (!codeNow) { err.textContent = 'Isi kode referral dulu, atau pilih Tanpa promo.'; btn.disabled = false; btn.textContent = 'KIRIM PENDAFTARAN'; return false; }
+      var vr = await validasiKodePromo(codeNow, pr);
+      if (!vr.ok) { promoState.valid = false; promoMsgTampil(vr.msg, false); err.textContent = vr.msg; btn.disabled = false; btn.textContent = 'KIRIM PENDAFTARAN'; return false; }
+      promoCode = codeNow; promoPay = vr.skema.pay; promoFree = vr.skema.free; promoTotal = vr.skema.total; nominal = vr.skema.nominal;
+    }
     if (!window.firebase) throw new Error('Firebase belum termuat — cek koneksi internet lalu coba lagi.');
     if (!firebase.apps.length) firebase.initializeApp(CFG);
     await firebase.firestore().collection('registrations').add({
       shopName: nama, ownerName: owner, ownerEmail: email, phone: hp, jmlHp: jml, paket: paket,
       hasDriver: false,
+      promoCode: promoCode, promoPayMonths: promoPay, promoFreeMonths: promoFree,
+      promoTotalMonths: promoTotal, nominal: nominal,
       alamat: alamat, catatan: $('dCatatan').value.trim(),
       status: 'menunggu', createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
