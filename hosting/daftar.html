@@ -106,8 +106,10 @@ textarea{min-height:70px;resize:vertical}
 }
 .promo-box{border:1.5px dashed #93C5FD;background:#F8FAFF;border-radius:16px;padding:16px;margin-top:14px}
 .promo-box h3{margin:0 0 4px;color:var(--ink);font-size:16px}
-.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-@media(max-width:560px){.promo-grid{grid-template-columns:1fr}}
+.promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;margin-top:12px}
+.promo-grid .pk-opt{height:100%;box-sizing:border-box;margin:0}
+@media(max-width:560px){.promo-grid .pk-opt{padding:11px;gap:8px}.promo-grid .pk-opt b{font-size:13.5px}.promo-grid .pk-opt .pr{font-size:11.5px}}
+.promo-grid .pk-opt input{flex:none}
 .code-row{display:flex;gap:10px;margin-top:12px}.code-row input{flex:1;text-transform:uppercase;min-width:0}
 .btn-cek{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:var(--font)}
 .btn-cek:disabled{opacity:.6;cursor:wait}
