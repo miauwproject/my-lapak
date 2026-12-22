@@ -1704,10 +1704,10 @@ setTimeout(function(){try{hideSplash()}catch(e){}},8000);
 <div id="renewBox" style="margin-top:14px;border-top:1px solid var(--line,#e5e7eb);padding-top:12px"><!-- PROMO-PERPANJANG-BY-APP -->
 <h3 style="margin:0 0 6px">Perpanjang Paket</h3>
 <div class="helpbox">Ajukan perpanjangan langsung dari app. Tanpa promo: Langganan 1 bulan Rp50.000. Promo referral: pilih skema bonus dulu (bayar 3 gratis 1 / bayar 6 gratis 2 / bayar 9 gratis 3 bulan), baru isi kode referral. Pengajuan dikonfirmasi Developer, masa aktif bertambah dari tanggal habis lama bila masih aktif.</div>
-<label style="display:block;margin-top:10px;font-size:12px;color:var(--mut)">Paket</label>
+<div id="renewPkgWrap"><label style="display:block;margin-top:10px;font-size:12px;color:var(--mut)">Paket</label>
 <select id="renewPkgSel" onchange="renewCalcUI()" style="width:100%">
 <option value="langganan">Langganan — Rp50.000/bulan</option>
-</select>
+</select></div>
 <label style="display:block;margin-top:10px;font-size:12px;color:var(--mut)">Skema promo</label>
 <select id="renewSkemaSel" onchange="renewCalcUI()" style="width:100%">
 <option value="0">Tanpa promo — 1 bulan</option>
@@ -2326,12 +2326,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 const LS={get(k,d){try{const v=localStorage.getItem('wapp3_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('wapp3_'+k,JSON.stringify(v))}catch(e){}},del(k){localStorage.removeItem('wapp3_'+k)}};
 
 /* ================= v7.2: BAHASA, FLOAT BAR, BACK ================= */
-const APP_VERSION_CODE=121;
+const APP_VERSION_CODE=122;
 /* code118 item 7: logError — lapor error app ke Firestore appErrors (tulis saja; gagal tulis = diam, tanpa loop error baru, tanpa blokir app). */
 function logError(msg,url){try{if(window._logErrBusy)return;if(!window.FB||!FB.db||typeof SHOP_ID==='undefined'||!SHOP_ID)return;window._logErrBusy=true;var m='',st='';try{if(msg&&msg.stack){m=msg.message||String(msg);st=String(msg.stack)}else{m=String(msg==null?'':msg)}}catch(e){m=String(msg)}var _done=function(){window._logErrBusy=false};FB.db.collection('appErrors').add({msg:String(m||'').slice(0,4000),stack:st.slice(0,4000),url:String(url||location.href).slice(0,500),ts:new Date().toISOString(),app:'lapak',code:APP_VERSION_CODE,ua:(navigator.userAgent||'').slice(0,300)}).then(_done,_done);}catch(e){try{window._logErrBusy=false}catch(_){}}}
 window.onerror=function(msg,src,line,col,err){try{logError((err&&err.stack)?err:((msg||'Error')+(src?' @ '+src+':'+line:'')))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;logError('Unhandled rejection: '+((r&&r.message)?r.message:String(r==null?'':r)))}catch(_){}});
-const TURNSTILE_SITEKEY='0x4AAAAAAGZ77HfOHHT-OD8m';/* Turnstile widget MyLapak v3 (dipakai juga V2) — hostname mylapak.web.app SUDAH ditambahkan user ke widget ini (1 Des 2026), key aktif di dua domain. Bila widget error domain-not-allowed (110200) berarti origin tidak di-allowlist (mis. APK) — 3 lapisan pendukung tetap jalan. JANGAN taruh Secret Key di sini. */const APP_VERSION_NAME='2.0.5-beta';const FB_API_KEY='AIzaSyCEnJ3GoapTR6zSeUf1FSemYjex5LRcEp8';let LANG=LS.get('lang','id');if(LANG!=='id'&&LANG!=='en')LANG='id';
+const TURNSTILE_SITEKEY='0x4AAAAAAGZ77HfOHHT-OD8m';/* Turnstile widget MyLapak v3 (dipakai juga V2) — hostname mylapak.web.app SUDAH ditambahkan user ke widget ini (1 Des 2026), key aktif di dua domain. Bila widget error domain-not-allowed (110200) berarti origin tidak di-allowlist (mis. APK) — 3 lapisan pendukung tetap jalan. JANGAN taruh Secret Key di sini. */const APP_VERSION_NAME='2.0.6-beta';const FB_API_KEY='AIzaSyCEnJ3GoapTR6zSeUf1FSemYjex5LRcEp8';let LANG=LS.get('lang','id');if(LANG!=='id'&&LANG!=='en')LANG='id';
 const L={id:{
 nav_dashboard:'Beranda',nav_kasir:'Pesanan',nav_produk:'Produk',nav_laporan:'Laporan',nav_ownerdash:'Dashboard',nav_pengaturan:'Pengaturan',online_label:'Order Online',
 back:'‹ Kembali',floatbar:'BANTUAN',
@@ -4425,6 +4425,7 @@ function renewRp(n){return 'Rp'+Number(n||0).toLocaleString('id-ID');}
 function renewUnlock(){['renewSkemaSel','renewPkgSel'].forEach(function(id){var e=document.getElementById(id);if(e)e.disabled=false;});}
 function renewCalcUI(){var r=renewHitung();var el=document.getElementById('renewRincian');if(!el)return;
   var wrap=document.getElementById('renewPromoWrap');if(wrap)wrap.style.display=r.free?'block':'none';
+  var pkgWrap=document.getElementById('renewPkgWrap');if(pkgWrap)pkgWrap.style.display=r.free?'none':'block'; /* code122: promo mandiri, paket standar tidak ikut tampil/terpilih */
   if(!r.free){var inp=document.getElementById('renewPromoCode');if(inp&&inp.value)inp.value='';renewUnlock();}
   el.textContent=r.free?('Bayar '+r.pay+' bulan '+renewRp(r.nominal)+', gratis '+r.free+' bulan - total masa '+r.total+' bulan.'):('Langganan 1 bulan '+renewRp(r.nominal)+' - total masa 1 bulan, tanpa promo.');
   var info=document.getElementById('renewPromoInfo');
