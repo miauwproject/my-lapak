@@ -494,6 +494,26 @@ body.v2 #dashRefreshBtn{display:none}
 body.v2 #view-kasir>div:first-child>button.btn-green,body.v2 #view-produk>div:first-child>button.btn-green,body.v2 #view-laporan>div:first-child>button.btn-green,body.v2 #view-ownerdash>div:first-child>button.btn-green{display:none}
 body.v2 #dashBlocks,body.v2 #adminDashCard,body.v2 #dashBanner{display:none}
 #dashV2Home{display:none}
+/* ===== PROMO-BANNER-121: banner Beranda data Dashboard promo/banners/lapak ===== */
+#promoBanner121{position:relative;width:100%;max-width:100%;box-sizing:border-box;margin:2px 0 12px;border-radius:14px;overflow:hidden;background:#0b1e3a;aspect-ratio:2240/600;min-height:108px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#promoBanner121 .pb-track{display:flex;width:100%;height:100%;transition:transform .45s ease}
+#promoBanner121 .pb-slide{flex:0 0 100%;min-width:0;height:100%;position:relative;cursor:pointer;color:#fff}
+#promoBanner121 .pb-slide img.pb-img{width:100%;height:100%;object-fit:contain;display:block;background:#0b1e3a}
+#promoBanner121 .pb-txt{height:100%;box-sizing:border-box;padding:12px 44px 26px 18px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+#promoBanner121 .pb-kick{font-size:10px;font-weight:800;letter-spacing:1.2px;opacity:.85;text-transform:uppercase}
+#promoBanner121 .pb-title{font-size:clamp(15px,4.4vw,22px);font-weight:800;line-height:1.2}
+#promoBanner121 .pb-text{font-size:11.5px;line-height:1.4;opacity:.92;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#promoBanner121 .pb-btn{align-self:flex-start;margin-top:4px;background:#fff;color:#1d4ed8;font-weight:800;font-size:12px;padding:6px 13px;border-radius:99px}
+#promoBanner121 .pb-x{position:absolute;top:6px;right:6px;z-index:3;width:32px;height:32px;border:0;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+#promoBanner121 .pb-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:32px;height:32px;border:0;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+#promoBanner121 .pb-prev{left:6px}#promoBanner121 .pb-next{right:6px}
+#promoBanner121 .pb-dots{position:absolute;left:0;right:0;bottom:8px;z-index:3;display:flex;gap:5px;justify-content:center;pointer-events:none}
+#promoBanner121 .pb-dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);pointer-events:auto;cursor:pointer}
+#promoBanner121 .pb-dots i.on{background:#fff;width:18px}
+#promoBanner121 .pb-count{position:absolute;right:10px;bottom:6px;z-index:3;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:99px}
+@media(max-width:600px){#promoBanner121 .pb-kick,#promoBanner121 .pb-text{display:none}#promoBanner121 .pb-txt{padding:10px 42px 24px 16px}}
+@media(min-width:900px){#promoBanner121 .pb-txt{padding:22px 56px 34px 28px}#promoBanner121 .pb-text{font-size:13.5px}}
+
 body.v2 #dashV2Home{display:block}
 body.v2 #floatBarInner{background:rgba(7,28,69,.5)}
 body.v2 .card{background:var(--card);border-color:var(--line)}
@@ -1514,6 +1534,7 @@ setTimeout(function(){try{hideSplash()}catch(e){}},8000);
 </header>
 
 <section id="view-dashboard" class="view active">
+  <div id="promoBanner121" style="display:none" aria-label="Banner promosi"></div>
   <div id="dashBanner"></div>
   <div id="emailRemindCard" style="display:none"></div>
   <div class="card" id="whatsNewCard" style="display:none"></div>
@@ -1679,7 +1700,31 @@ setTimeout(function(){try{hideSplash()}catch(e){}},8000);
   <div class="menu-item" data-cloud onclick="go('tiket')"><span class="ic" data-ic="mail">🎫</span>Contact Developer<span id="menuTiketBadge" class="badge out" style="display:none;margin-left:6px"></span><span class="arr">›</span></div>
   <div class="menu-item" data-t="m_printer" id="menuPrinter" onclick="openPrinterConfig()"><span class="ic" data-ic="printer">🖨️</span>Konfigurasi Printer<span class="arr">›</span></div><div class="menu-item" data-t="m_health" onclick="openHealthCheck()"><span class="ic" data-ic="health">🔍</span>Cek Kesehatan<span class="arr">›</span></div>
   <div class="menu-item" data-t="m_tentang" onclick="go('tentang')"><span class="ic" data-ic="about">ℹ️</span>Tentang<span class="arr">›</span></div>
-  <div class="card" id="licCard"><h3 data-t="lic_title">🔑 Lisensi</h3><div class="helpbox" data-t="lic_note">Kode lisensi mengaktifkan cloud dan banner update. Tanpa lisensi aktif, cloud mati total, app tetap jalan offline. Batas perangkat: Trial 1, Putus 3, Langganan 5.</div><div style="font-size:12px;color:var(--mut);margin-top:8px">Lisensi terikat ke akun owner toko ini. Kode dikelola Developer; berubah otomatis dari cloud saat Dev memperpanjang / ganti paket.</div><div style="display:flex;gap:8px;margin-top:8px"><input id="licCode" data-t-ph="lic_ph" placeholder="ML-XXXX-XXXX-XXXX" style="flex:1" readonly disabled><button id="licActivateBtn" class="btn btn-green btn-sm" style="display:none" onclick="openLicActivateModal()">Aktivasi lisensi</button></div><div id="licStatus" style="margin-top:8px;font-size:12px;color:var(--mut)"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-outline btn-sm" onclick="checkUpdate(true)" data-t="check_update">Cek Update</button></div></div><div class="card" id="deviceCard" style="display:none"><h3 data-t="device_title">📱 Perangkat Terdaftar</h3><div class="helpbox" data-t="device_note">Hanya Owner dan Developer yang bisa lihat daftar ini. Batas perangkat: Trial 1, Putus 3, Langganan 5. Cloud mati total kalau lisensi habis atau perangkat melebihi batas.</div><div id="deviceList" style="margin-top:8px"></div><button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="renderDeviceList()" data-t="device_reload">Muat Ulang Daftar</button><div id="pairSection" style="display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:13px">🔗 Hubungkan Browser (Kasir Web)</b><div class="helpbox" style="margin-top:6px">Buka kasir web di laptop tanpa makan slot HP. Kode hanya bisa dibuat akun Owner, berlaku 10 menit, sekali pakai.</div><button class="btn btn-sm" style="margin-top:8px" onclick="generatePairCode()">Buat Kode</button><div id="pairCodeBox" style="display:none;margin-top:10px;text-align:center"><div id="pairCodeDigits" style="font-size:30px;letter-spacing:8px;font-weight:800"></div><div id="pairCodeTimer" style="font-size:12px;color:var(--mut);margin-top:4px"></div><div style="font-size:11px;color:var(--mut);margin-top:4px">Ketik kode ini di kasir web. Sesi browser nempel sampai logout / dicabut Owner.</div></div></div></div><div class="card"><h3 data-t="lang_title">🌐 Bahasa / Language</h3><div class="rowbtns"><button class="btn btn-sm" id="langIdBtn" onclick="setLang('id')">Indonesia</button><button class="btn btn-sm" id="langEnBtn" onclick="setLang('en')">English</button></div><div class="helpbox" data-t="lang_note">Bahasa berlaku untuk menu, tombol, panduan, dan tur.</div></div>
+  <div class="card" id="licCard"><h3 data-t="lic_title">🔑 Lisensi</h3><div class="helpbox" data-t="lic_note">Kode lisensi mengaktifkan cloud dan banner update. Tanpa lisensi aktif, cloud mati total, app tetap jalan offline. Batas perangkat: Trial 1, Putus 3, Langganan 5.</div><div style="font-size:12px;color:var(--mut);margin-top:8px">Lisensi terikat ke akun owner toko ini. Kode dikelola Developer; berubah otomatis dari cloud saat Dev memperpanjang / ganti paket.</div><div style="display:flex;gap:8px;margin-top:8px"><input id="licCode" data-t-ph="lic_ph" placeholder="ML-XXXX-XXXX-XXXX" style="flex:1" readonly disabled><button id="licActivateBtn" class="btn btn-green btn-sm" style="display:none" onclick="openLicActivateModal()">Aktivasi lisensi</button></div><div id="licStatus" style="margin-top:8px;font-size:12px;color:var(--mut)"></div>
+<div id="renewBox" style="margin-top:14px;border-top:1px solid var(--line,#e5e7eb);padding-top:12px"><!-- PROMO-PERPANJANG-BY-APP -->
+<h3 style="margin:0 0 6px">Perpanjang Paket</h3>
+<div class="helpbox">Ajukan perpanjangan langsung dari app. Tanpa promo: Langganan 1 bulan Rp50.000. Promo referral: pilih skema bonus dulu (bayar 3 gratis 1 / bayar 6 gratis 2 / bayar 9 gratis 3 bulan), baru isi kode referral. Pengajuan dikonfirmasi Developer, masa aktif bertambah dari tanggal habis lama bila masih aktif.</div>
+<label style="display:block;margin-top:10px;font-size:12px;color:var(--mut)">Paket</label>
+<select id="renewPkgSel" onchange="renewCalcUI()" style="width:100%">
+<option value="langganan">Langganan — Rp50.000/bulan</option>
+</select>
+<label style="display:block;margin-top:10px;font-size:12px;color:var(--mut)">Skema promo</label>
+<select id="renewSkemaSel" onchange="renewCalcUI()" style="width:100%">
+<option value="0">Tanpa promo — 1 bulan</option>
+<option value="3">Bayar 3 bulan gratis 1 bulan (total 4)</option>
+<option value="6">Bayar 6 bulan gratis 2 bulan (total 8)</option>
+<option value="9">Bayar 9 bulan gratis 3 bulan (total 12)</option>
+</select>
+<div id="renewPromoWrap" style="display:none">
+<label style="display:block;margin-top:10px;font-size:12px;color:var(--mut)">Kode Promo referral (wajib bila pakai promo)</label>
+<div style="display:flex;gap:8px"><input id="renewPromoCode" placeholder="MLP3-XXXXXX" autocomplete="off" style="flex:1;text-transform:uppercase" oninput="renewPromoInput()"><button class="btn btn-outline btn-sm" onclick="renewCekPromoBtn()">Cek kode</button></div>
+</div>
+<div id="renewPromoInfo" style="margin-top:8px;font-size:12px;color:var(--mut)"></div>
+<div id="renewRincian" style="margin-top:8px;font-size:13px;font-weight:700"></div>
+<div id="renewStatus" style="margin-top:8px;font-size:12px;color:var(--mut)"></div>
+<div style="display:flex;gap:8px;margin-top:10px"><button id="renewSubmitBtn" class="btn btn-green btn-sm" onclick="renewSubmit()">Ajukan Perpanjang</button></div>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-outline btn-sm" onclick="checkUpdate(true)" data-t="check_update">Cek Update</button></div></div><div class="card" id="deviceCard" style="display:none"><h3 data-t="device_title">📱 Perangkat Terdaftar</h3><div class="helpbox" data-t="device_note">Hanya Owner dan Developer yang bisa lihat daftar ini. Batas perangkat: Trial 1, Putus 3, Langganan 5. Cloud mati total kalau lisensi habis atau perangkat melebihi batas.</div><div id="deviceList" style="margin-top:8px"></div><button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="renderDeviceList()" data-t="device_reload">Muat Ulang Daftar</button><div id="pairSection" style="display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:13px">🔗 Hubungkan Browser (Kasir Web)</b><div class="helpbox" style="margin-top:6px">Buka kasir web di laptop tanpa makan slot HP. Kode hanya bisa dibuat akun Owner, berlaku 10 menit, sekali pakai.</div><button class="btn btn-sm" style="margin-top:8px" onclick="generatePairCode()">Buat Kode</button><div id="pairCodeBox" style="display:none;margin-top:10px;text-align:center"><div id="pairCodeDigits" style="font-size:30px;letter-spacing:8px;font-weight:800"></div><div id="pairCodeTimer" style="font-size:12px;color:var(--mut);margin-top:4px"></div><div style="font-size:11px;color:var(--mut);margin-top:4px">Ketik kode ini di kasir web. Sesi browser nempel sampai logout / dicabut Owner.</div></div></div></div><div class="card"><h3 data-t="lang_title">🌐 Bahasa / Language</h3><div class="rowbtns"><button class="btn btn-sm" id="langIdBtn" onclick="setLang('id')">Indonesia</button><button class="btn btn-sm" id="langEnBtn" onclick="setLang('en')">English</button></div><div class="helpbox" data-t="lang_note">Bahasa berlaku untuk menu, tombol, panduan, dan tur.</div></div>
   <div class="card"><h3 data-t="floatbar_title">Bar Bantuan</h3><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span data-t="floatbar_label">Tampilkan bar Bantuan di tepi layar</span><label class="switch"><input type="checkbox" id="floatBarToggle" onchange="setFloatBar(this.checked)"><span class="tr"></span></label></div><div class="helpbox" data-t="floatbar_note">Matikan untuk menyembunyikan bar hijau di tepi layar. Tur tetap bisa diputar dari menu Panduan.</div></div>
   <div class="card" id="driverBetaCard" style="display:none"><h3>My Driver (Beta — uji)</h3><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>FITUR UJI — belum aktif untuk semua pengguna. Nyalakan hanya untuk tahap uji.</span><label class="switch"><input type="checkbox" id="driverBetaToggle" onchange="setDriverBeta(this.checked)"><span class="tr"></span></label></div><div class="helpbox">My Driver = kurir toko sendiri buat antar pesanan online (tracking + Mogok/SOS). Data kurir tersimpan di cloud toko. Menu Kurir muncul di Pesanan saat fitur ini aktif.</div><div class="rowbtns" id="driverBetaMenuRow" style="display:none;margin-top:10px"><button class="btn btn-green btn-sm" onclick="go('kurir')">Buka Menu Kurir</button></div></div>
 <div class="card"><h3>🔆 Layar Tetap Menyala</h3><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Jaga layar tetap menyala selama app dibuka (memudahkan kasir)</span><label class="switch"><input type="checkbox" id="keepAwakeToggle" onchange="setKeepAwake(this.checked)"><span class="tr"></span></label></div><div class="helpbox">Layar tidak akan mati atau terkunci otomatis selama app dibuka. Matikan untuk menghemat baterai.</div></div>
@@ -2281,12 +2326,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 const LS={get(k,d){try{const v=localStorage.getItem('wapp3_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('wapp3_'+k,JSON.stringify(v))}catch(e){}},del(k){localStorage.removeItem('wapp3_'+k)}};
 
 /* ================= v7.2: BAHASA, FLOAT BAR, BACK ================= */
-const APP_VERSION_CODE=120;
+const APP_VERSION_CODE=121;
 /* code118 item 7: logError — lapor error app ke Firestore appErrors (tulis saja; gagal tulis = diam, tanpa loop error baru, tanpa blokir app). */
 function logError(msg,url){try{if(window._logErrBusy)return;if(!window.FB||!FB.db||typeof SHOP_ID==='undefined'||!SHOP_ID)return;window._logErrBusy=true;var m='',st='';try{if(msg&&msg.stack){m=msg.message||String(msg);st=String(msg.stack)}else{m=String(msg==null?'':msg)}}catch(e){m=String(msg)}var _done=function(){window._logErrBusy=false};FB.db.collection('appErrors').add({msg:String(m||'').slice(0,4000),stack:st.slice(0,4000),url:String(url||location.href).slice(0,500),ts:new Date().toISOString(),app:'lapak',code:APP_VERSION_CODE,ua:(navigator.userAgent||'').slice(0,300)}).then(_done,_done);}catch(e){try{window._logErrBusy=false}catch(_){}}}
 window.onerror=function(msg,src,line,col,err){try{logError((err&&err.stack)?err:((msg||'Error')+(src?' @ '+src+':'+line:'')))}catch(e){}return false};
 window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;logError('Unhandled rejection: '+((r&&r.message)?r.message:String(r==null?'':r)))}catch(_){}});
-const TURNSTILE_SITEKEY='0x4AAAAAAGZ77HfOHHT-OD8m';/* Turnstile widget MyLapak v3 (dipakai juga V2) — hostname mylapak.web.app SUDAH ditambahkan user ke widget ini (1 Des 2026), key aktif di dua domain. Bila widget error domain-not-allowed (110200) berarti origin tidak di-allowlist (mis. APK) — 3 lapisan pendukung tetap jalan. JANGAN taruh Secret Key di sini. */const APP_VERSION_NAME='2.0.4-beta';const FB_API_KEY='AIzaSyCEnJ3GoapTR6zSeUf1FSemYjex5LRcEp8';let LANG=LS.get('lang','id');if(LANG!=='id'&&LANG!=='en')LANG='id';
+const TURNSTILE_SITEKEY='0x4AAAAAAGZ77HfOHHT-OD8m';/* Turnstile widget MyLapak v3 (dipakai juga V2) — hostname mylapak.web.app SUDAH ditambahkan user ke widget ini (1 Des 2026), key aktif di dua domain. Bila widget error domain-not-allowed (110200) berarti origin tidak di-allowlist (mis. APK) — 3 lapisan pendukung tetap jalan. JANGAN taruh Secret Key di sini. */const APP_VERSION_NAME='2.0.5-beta';const FB_API_KEY='AIzaSyCEnJ3GoapTR6zSeUf1FSemYjex5LRcEp8';let LANG=LS.get('lang','id');if(LANG!=='id'&&LANG!=='en')LANG='id';
 const L={id:{
 nav_dashboard:'Beranda',nav_kasir:'Pesanan',nav_produk:'Produk',nav_laporan:'Laporan',nav_ownerdash:'Dashboard',nav_pengaturan:'Pengaturan',online_label:'Order Online',
 back:'‹ Kembali',floatbar:'BANTUAN',
@@ -4366,6 +4411,222 @@ async function activateLicense(code){
 }
 function openLicActivateModal(){openModal('<div class="mhead">🔑 Aktivasi lisensi</div><div class="helpbox">Masukkan kode lisensi sekali — kode terikat ke toko ini dan tidak perlu diketik lagi.</div><label>Kode lisensi</label><input id="licActInput" placeholder="ML-XXXX-XXXX-XXXX" style="text-transform:uppercase"><div class="mfoot rowbtns"><button class="btn btn-gray" onclick="closeModal()">Batal</button><button class="btn btn-green" onclick="activateLicenseFromModal()">Aktifkan</button></div>');}
 async function activateLicenseFromModal(){var v='';try{v=(document.getElementById('licActInput').value||'').trim().toUpperCase();}catch(e){}if(!v){toast(tr('lic_invalid'));return}var r=null;try{r=await activateLicense(v);}catch(e){}if(r&&r.ok){try{closeModal();}catch(e){}}}
+
+/* ===== PROMO-PERPANJANG-BY-APP: form Perpanjang Paket di Pengaturan lisensi.
+   Promo musiman koleksi promoCodes (sama dashboard/Dev): skema 3+1/6+2/9+3,
+   kode referral WAJIB bila skema promo dipilih. Pengajuan -> renewalRequests
+   status menunggu, dikonfirmasi Developer (dashboard/Dev Lapak). ===== */
+var RENEW_SKEMA={'0':{pay:1,free:0},'3':{pay:3,free:1},'6':{pay:6,free:2},'9':{pay:9,free:3}};
+var _renewPendingCache={ts:0,req:null,busy:false};
+function renewSkemaSelVal(){var e=document.getElementById('renewSkemaSel');return e?String(e.value||'0'):'0';}
+function renewHasDriverSel(){return false;} /* code121: paket Driver tidak ditawarkan di Perpanjang; nominal kunci Rp50rb/bln */
+function renewHitung(){var s=RENEW_SKEMA[renewSkemaSelVal()]||RENEW_SKEMA['0'];var harga=50000;return {pay:s.pay,free:s.free,total:s.pay+s.free,harga:harga,nominal:harga*s.pay,hasDriver:false};}
+function renewRp(n){return 'Rp'+Number(n||0).toLocaleString('id-ID');}
+function renewUnlock(){['renewSkemaSel','renewPkgSel'].forEach(function(id){var e=document.getElementById(id);if(e)e.disabled=false;});}
+function renewCalcUI(){var r=renewHitung();var el=document.getElementById('renewRincian');if(!el)return;
+  var wrap=document.getElementById('renewPromoWrap');if(wrap)wrap.style.display=r.free?'block':'none';
+  if(!r.free){var inp=document.getElementById('renewPromoCode');if(inp&&inp.value)inp.value='';renewUnlock();}
+  el.textContent=r.free?('Bayar '+r.pay+' bulan '+renewRp(r.nominal)+', gratis '+r.free+' bulan - total masa '+r.total+' bulan.'):('Langganan 1 bulan '+renewRp(r.nominal)+' - total masa 1 bulan, tanpa promo.');
+  var info=document.getElementById('renewPromoInfo');
+  if(info&&!info.dataset.cek)info.textContent=r.free?'Promo wajib kode referral - isi kode lalu ketuk Cek kode.':'Tanpa promo: perpanjang 1 bulan, kode referral tidak perlu.';}
+function renewPromoInput(){renewUnlock();var info=document.getElementById('renewPromoInfo');if(info){delete info.dataset.cek;info.textContent='';}renewCalcUI();}
+function renewPromoMsg(m){var info=document.getElementById('renewPromoInfo');if(info){info.dataset.cek='1';info.textContent=m;}toast(m);}
+async function renewCekPromo(){
+  var skemaKey=renewSkemaSelVal();var s=RENEW_SKEMA[skemaKey];
+  var inp=document.getElementById('renewPromoCode');var code=String((inp&&inp.value)||'').trim().toUpperCase();
+  if(inp)inp.value=code;
+  if(!s||s.free===0){
+    if(code)throw new Error('Kode promo hanya untuk skema promo - pilih Bayar 3/6/9 dulu, atau kosongkan kode untuk tanpa promo.');
+    return null;
+  }
+  if(!code)throw new Error('Promo wajib kode referral - isi Kode Promo dulu.');
+  if(MODE!=='cloud'||!FB||!FB.db||!SHOP_ID)throw new Error('Butuh login cloud untuk cek kode promo.');
+  var snap=await FB.db.collection('promoCodes').doc(code).get();
+  if(!snap.exists)throw new Error('Kode promo '+code+' tidak ditemukan.');
+  var r=snap.data()||{};
+  if(r.cancelled||r.active===false)throw new Error('Kode promo '+code+' sudah dibatalkan.');
+  var pay=Number(r.payMonths),free=Number(r.freeMonths);
+  if(!RENEW_SKEMA[String(pay)]||RENEW_SKEMA[String(pay)].free!==free)throw new Error('Kode promo '+code+' skemanya tidak dikenal (wajib 3+1/6+2/9+3).');
+  if(pay!==s.pay||free!==s.free)throw new Error('Skema kode '+code+' bayar '+pay+' gratis '+free+' - tidak cocok pilihan bayar '+s.pay+' gratis '+s.free+'. Samakan pilihan skema.');
+  if(r.validUntil&&Date.parse(r.validUntil)<Date.now()-864e5)throw new Error('Kode promo '+code+' sudah lewat masa musimnya (s/d '+String(r.validUntil).slice(0,10)+').');
+  var quota=Number(r.quota);if(!Number.isInteger(quota)||quota<1)quota=1;
+  var used=Number(r.usedCount);if(!Number.isInteger(used)||used<0)used=0;
+  if(quota-used<=0)throw new Error('Kuota redeem kode promo '+code+' sudah penuh ('+used+' dari '+quota+' user).');
+  return {code:code,data:r,pay:pay,free:free,sisa:quota-used,quota:quota};
+}
+async function renewCekPromoBtn(){
+  try{var p=await renewCekPromo();var r=renewHitung();
+    if(!p){renewPromoMsg('Tanpa promo: perpanjang 1 bulan '+renewRp(r.nominal)+'.');return;}
+    ['renewSkemaSel','renewPkgSel'].forEach(function(id){var e=document.getElementById(id);if(e)e.disabled=true;});
+    renewPromoMsg('Promo valid: bayar '+p.pay+' bulan gratis '+p.free+' bulan (total '+(p.pay+p.free)+' bulan). Sisa kuota '+p.sisa+' dari '+p.quota+' user. Bayar '+renewRp(r.nominal)+' terkunci. Ubah kode untuk membuka kunci.');
+  }catch(e){renewPromoMsg(e.message||String(e));}
+}
+function renewTampilPending(req){
+  var st=document.getElementById('renewStatus');var btn=document.getElementById('renewSubmitBtn');
+  if(req){if(st)st.textContent='Pengajuan perpanjang sedang menunggu konfirmasi Developer: Langganan total '+(req.totalMonths||1)+' bulan'+(req.promoCode?(' - promo '+req.promoCode):'')+' - '+renewRp(req.nominal||0)+'. Tidak perlu ajukan lagi.';
+    if(btn)btn.disabled=true;}
+  else{if(st)st.textContent='';if(btn)btn.disabled=false;}
+}
+async function renewCekPending(force){
+  if(MODE!=='cloud'||!FB||!FB.db||!SHOP_ID)return null;
+  if(!force&&Date.now()-_renewPendingCache.ts<30000)return _renewPendingCache.req;
+  if(_renewPendingCache.busy)return _renewPendingCache.req;
+  _renewPendingCache.busy=true;
+  try{
+    var snap=await FB.db.collection('renewalRequests').where('shopId','==',SHOP_ID).get();
+    var found=null;
+    snap.forEach(function(doc){var d=doc.data()||{};if(!found&&/^(menunggu|dibayar)$/i.test(String(d.status||''))){d._id=doc.id;found=d;}});
+    _renewPendingCache={ts:Date.now(),req:found,busy:false};
+    renewTampilPending(found);
+    return found;
+  }catch(e){_renewPendingCache.busy=false;return null;}
+}
+async function renewSubmit(){
+  if(!(isOwner()||isDeveloper())){toast('Hanya Owner/Developer yang bisa ajukan perpanjang.');return;}
+  if(MODE!=='cloud'||!FB||!FB.db||!SHOP_ID){toast('Butuh login cloud - pengajuan perpanjang tidak bisa offline.');return;}
+  var btn=document.getElementById('renewSubmitBtn');if(btn)btn.disabled=true;
+  try{
+    var pending=await renewCekPending(true);
+    if(pending){toast('Sudah ada pengajuan menunggu konfirmasi Developer.');return;}
+    var p=await renewCekPromo();
+    var r=renewHitung();
+    if(p&&(p.pay!==r.pay||p.free!==r.free))throw new Error('Skema promo tidak cocok pilihan.');
+    var ts;try{ts=firebase.firestore.FieldValue.serverTimestamp();}catch(e){ts=new Date().toISOString();}
+    var doc={
+      shopId:SHOP_ID||'',shopCode:(typeof SHOP_CODE!=='undefined'?SHOP_CODE:'')||'',
+      shopName:(typeof shop!=='undefined'&&shop&&shop.name)||'',
+      ownerEmail:(CUR_USER&&CUR_USER.email)||'',ownerUid:(CUR_USER&&CUR_USER.uid)||(typeof OWNER_UID!=='undefined'?OWNER_UID:'')||'',
+      package:'langganan',hasDriver:r.hasDriver,
+      payMonths:r.pay,freeMonths:r.free,totalMonths:r.total,nominal:r.nominal,
+      promoCode:p?p.code:'',status:'menunggu',createdAt:ts
+    };
+    await FB.db.collection('renewalRequests').add(doc);
+    _renewPendingCache={ts:Date.now(),req:doc,busy:false};
+    renewTampilPending(doc);
+    toast('Pengajuan perpanjang terkirim - menunggu konfirmasi Developer.');
+  }catch(e){
+    renewPromoMsg(e.message||String(e));
+    if(btn&&!_renewPendingCache.req)btn.disabled=false;
+  }
+}
+
+/* ===== PROMO-BANNER-121: banner promo Beranda, data sama website
+   (Dashboard RTDB promo/banners/lapak). Gambar HD utuh contain tanpa overlay
+   teks; slide teks pola app. Klik -> Perpanjang Paket (skema referral
+   terpilih dari title/teks slide bila terbaca). x tutup per hari.
+   Cache slide terakhir: offline tampil cache; gagal fetch tanpa cache =
+   sembunyi diam-diam. Strip update aplikasi (bannerSlotV2/updCard)
+   terpisah, tidak disentuh. ===== */
+var _pbSlides=[],_pbIdx=0,_pbTimer=null,_pbSpeed=4000;
+function pbEsc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function pbToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function pbClosedToday(){try{return localStorage.getItem('lapak_promo_closed_date')===pbToday();}catch(e){return false;}}
+function pbNorm(d){
+  if(!d||!d.slides)return null;
+  var arr=Object.keys(d.slides).map(function(k){return d.slides[k];})
+    .filter(function(x){return x&&x.active&&(x.title||x.imageUrl);})
+    .sort(function(a,b){return (a.order||0)-(b.order||0);})
+    .map(function(x){return{title:x.title||'',kicker:x.kicker||'',text:x.text||'',btnText:x.btnText||'Lihat Promo',bg:x.bg||0,imageUrl:(x.imageUrl&&/^(https:\/\/|data:image\/)/.test(x.imageUrl))?x.imageUrl:'',order:x.order||0};});
+  if(!arr.length)return null;
+  return{slides:arr,speed:Math.min(15,Math.max(2,Number(d.speed)||4))*1000};
+}
+function pbSkemaOf(x){
+  var t=((x&&x.title)||'')+' '+((x&&x.text)||'');
+  var m=t.match(/MLP([369])-/i)||t.match(/bayar\s*(3|6|9)\s*bulan/i);
+  if(m)return m[1];
+  if(/1\s*bulan|50\.000/.test(t))return '0';
+  return null;
+}
+function pbGo(i){
+  if(!_pbSlides.length)return;
+  _pbIdx=((i%_pbSlides.length)+_pbSlides.length)%_pbSlides.length;
+  var box=document.getElementById('promoBanner121');if(!box)return;
+  var tr=box.querySelector('.pb-track');if(tr)tr.style.transform='translateX(-'+(_pbIdx*100)+'%)';
+  var dots=box.querySelectorAll('.pb-dots i');
+  for(var j=0;j<dots.length;j++)dots[j].classList.toggle('on',j===_pbIdx);
+  var c=box.querySelector('.pb-count');if(c)c.textContent=(_pbIdx+1)+' / '+_pbSlides.length;
+}
+function pbPlay(){pbStop();if(_pbSlides.length>1)_pbTimer=setInterval(function(){pbGo(_pbIdx+1);},_pbSpeed);}
+function pbStop(){if(_pbTimer){clearInterval(_pbTimer);_pbTimer=null;}}
+function pbClose(ev){
+  if(ev)ev.stopPropagation();
+  try{localStorage.setItem('lapak_promo_closed_date',pbToday());}catch(e){}
+  pbStop();
+  var box=document.getElementById('promoBanner121');if(box)box.style.display='none';
+}
+function pbClick(i){
+  var x=_pbSlides[i];if(!x)return;
+  var sk=pbSkemaOf(x);
+  try{go('pengaturan');}catch(e){}
+  var lic=document.getElementById('licCard');
+  if(lic&&lic.style.display==='none'){toast('Perpanjang Paket hanya bisa diajukan Owner/Developer.');return;}
+  if(sk!=null){
+    var sel=document.getElementById('renewSkemaSel');
+    if(sel){renewUnlock();sel.value=sk;}
+    var info=document.getElementById('renewPromoInfo');if(info)delete info.dataset.cek;
+    try{renewCalcUI();}catch(e){}
+  }
+  setTimeout(function(){
+    var rb=document.getElementById('renewBox');
+    if(rb&&rb.scrollIntoView)rb.scrollIntoView({behavior:'smooth',block:'start'});
+    if(sk&&sk!=='0'){var inp=document.getElementById('renewPromoCode');if(inp)inp.focus();}
+  },120);
+}
+function pbRender(data){
+  var box=document.getElementById('promoBanner121');if(!box||!data)return;
+  _pbSlides=data.slides;_pbSpeed=data.speed||4000;
+  if(_pbIdx>=_pbSlides.length)_pbIdx=0;
+  var BGS=['linear-gradient(100deg,#0b1e3a,#1d4ed8 58%,#2563eb)','linear-gradient(100deg,#082f49,#0369a1 58%,#0ea5e9)','linear-gradient(100deg,#1e1b4b,#4338ca 58%,#6366f1)'];
+  var html='<div class="pb-track">'+_pbSlides.map(function(x,i){
+    if(x.imageUrl)return '<div class="pb-slide" onclick="pbClick('+i+')"><img class="pb-img" src="'+pbEsc(x.imageUrl)+'" alt="'+pbEsc(x.title||'Promo My Lapak')+'"></div>';
+    return '<div class="pb-slide" style="background:'+(BGS[x.bg]||BGS[0])+'" onclick="pbClick('+i+')"><div class="pb-txt">'
+      +(x.kicker?'<div class="pb-kick">'+pbEsc(x.kicker)+'</div>':'')
+      +'<div class="pb-title">'+pbEsc(x.title)+'</div>'
+      +(x.text?'<div class="pb-text">'+pbEsc(x.text)+'</div>':'')
+      +'<span class="pb-btn">'+pbEsc(x.btnText||'Lihat Promo')+'</span></div></div>';
+  }).join('')+'</div>'
+    +'<button class="pb-x" type="button" aria-label="Tutup banner promo hari ini" onclick="pbClose(event)">&times;</button>'
+    +(_pbSlides.length>1
+      ?'<button class="pb-arrow pb-prev" type="button" aria-label="Sebelumnya" onclick="event.stopPropagation();pbGo(_pbIdx-1);pbPlay()">&#8249;</button>'
+       +'<button class="pb-arrow pb-next" type="button" aria-label="Berikutnya" onclick="event.stopPropagation();pbGo(_pbIdx+1);pbPlay()">&#8250;</button>'
+       +'<div class="pb-dots">'+_pbSlides.map(function(_,i){return '<i data-i="'+i+'" onclick="event.stopPropagation();pbGo('+i+');pbPlay()"></i>';}).join('')+'</div>'
+       +'<span class="pb-count"></span>'
+      :'');
+  box.innerHTML=html;
+  box.style.display='block';
+  pbGo(_pbIdx);
+  pbPlay();
+  if(!box._pbTouch){
+    box._pbTouch=true;var sx=null;
+    box.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;pbStop();},{passive:true});
+    box.addEventListener('touchend',function(e){
+      if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;
+      if(Math.abs(dx)>40)pbGo(_pbIdx+(dx<0?1:-1));
+      pbPlay();
+    },{passive:true});
+    box.addEventListener('mouseenter',pbStop);
+    box.addEventListener('mouseleave',pbPlay);
+  }
+}
+function pbInit(){
+  try{
+    if(pbClosedToday())return;
+    var cached=null;
+    try{var raw=localStorage.getItem('lapak_promo_banner_v1');if(raw)cached=pbNorm(JSON.parse(raw));}catch(e){}
+    if(cached)pbRender(cached);
+    fetch('https://miauw-project-administrator-default-rtdb.asia-southeast1.firebasedatabase.app/promo/banners/lapak.json')
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();})
+      .then(function(d){
+        var data=pbNorm(d);
+        if(!data){if(!cached){var b=document.getElementById('promoBanner121');if(b)b.style.display='none';}return;}
+        try{localStorage.setItem('lapak_promo_banner_v1',JSON.stringify(d));}catch(e){}
+        if(!pbClosedToday())pbRender(data);
+      })
+      .catch(function(){/* offline/gagal: cache tetap tampil; tanpa cache banner sembunyi diam-diam */});
+  }catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pbInit);else pbInit();
+
 let updDismissed=false;let updInfo=null;
 async function checkUpdate(verbose){try{
 if(CLOUD_BLOCKED){try{renderCloudBlocked()}catch(e){}if(verbose)toast(tr('msg_cloud_off_update'));return}
@@ -10184,7 +10445,7 @@ function uploadProfileAvatar(ev){const f=ev.target.files[0];if(!f)return;cropFil
 function renderProfil(){const p=getProfile();profileAvatarTmp=p.avatar||AVATARS[0];document.getElementById('pfName').value=p.name||'';document.getElementById('pfBirth').value=p.birth||'';document.getElementById('pfWa').value=p.wa||'';document.getElementById('pfAddr').value=p.address||'';renderAvatarPick();const offline=MODE!=='cloud';document.getElementById('pfPassBtn').disabled=offline;document.getElementById('pfPassNote').style.display=offline?'':'none';const lo=!offline&&!!CUR_USER;const lb2=document.getElementById('pfLogoutBtn');if(lb2)lb2.style.display=lo?'':'none';const ln=document.getElementById('pfLogoutNote');if(ln)ln.style.display=lo?'':'none';const er=document.getElementById('pfEmailRow');if(er){er.style.display=lo?'':'none';const ei=document.getElementById('pfEmailLogin');if(ei)ei.value=(CUR_USER&&CUR_USER.email)||''}}
 async function saveProfile(){const p={name:document.getElementById('pfName').value.trim(),birth:document.getElementById('pfBirth').value,wa:document.getElementById('pfWa').value.trim(),address:document.getElementById('pfAddr').value.trim(),avatar:profileAvatarTmp};p.profileUpdatedAt=new Date().toISOString();LS.set(profileKey(),p);if(MODE==='cloud'&&CUR_USER&&FB){try{await FB.db.collection('users').doc(CUR_USER.uid).set({name:p.name,birth:p.birth,wa:p.wa,address:p.address,avatar:p.avatar,profileUpdatedAt:p.profileUpdatedAt},{merge:true})}catch(e){}}if(CUR_USER&&p.name)CUR_USER.name=p.name;if(MODE==='cloud'&&CUR_USER&&typeof shopUsers!=='undefined'){const _s=shopUsers.find(x=>x.uid===CUR_USER.uid);if(_s){_s.name=p.name;_s.birth=p.birth;_s.wa=p.wa;_s.address=p.address;_s.avatar=p.avatar}}renderSettingMenu();refreshUserChip();if(document.getElementById('userList'))renderUsers();logAction('Profil diperbarui');toast(tr('i18n_119'))}
 async function changePassword(){if(MODE!=='cloud'||!FB||!FB.auth.currentUser){document.getElementById('pfPassNote').style.display='';toast(tr('i18n_155'));return}const np=prompt('Password baru (minimal 6 karakter):');if(!np)return;if(np.length<6){toast(tr('i18n_091'));return}try{await FB.auth.currentUser.updatePassword(np);toast(tr('i18n_110'))}catch(e){toast('Gagal: '+e.message)}}
-function renderSettingMenu(){const p=getProfile();const av=document.getElementById('setProfAvatar');if(av)av.innerHTML=avHTML(p.avatar);const nm=document.getElementById('setProfName');if(nm)nm.textContent=p.name||(CUR_USER?CUR_USER.name:'Pengguna');const rl=document.getElementById('setProfRole');if(rl)rl.textContent=isDeveloper()?'Developer':(ROLES[MY_ROLE]||'');const fb=document.getElementById('floatBarToggle');if(fb)fb.checked=settings.floatBar!==false;const lc=document.getElementById('licCode');if(lc){var _lcv='';try{_lcv=(typeof RESOLVED!=='undefined'&&RESOLVED&&RESOLVED.code)||(((LS.get('licInfoCache',null)||{}).code)||'');}catch(e){}lc.value=_lcv;}renderLicenseStatus();const _licEl=document.getElementById('licCard');if(_licEl){_licEl.style.display=(isOwner()||isDeveloper())?'':'none';}const _dcEl=document.getElementById('deviceCard');if(_dcEl){_dcEl.style.display=(isOwner()||isDeveloper())?'':'none';if(_dcEl.style.display!=='none'){try{renderDeviceList()}catch(e){}}}try{if(typeof renderExpedisiCard==='function')renderExpedisiCard()}catch(e){}const _db=document.getElementById('driverBetaCard');if(_db){_db.style.display=(isOwner()||isDeveloper())?'':'none';const _dt=document.getElementById('driverBetaToggle');if(_dt)_dt.checked=driverBeta();const _dm=document.getElementById('driverBetaMenuRow');if(_dm)_dm.style.display=driverEnabled()?'':'none';try{var _dbS=_db.querySelector(':scope>div>span');if(_dbS)_dbS.textContent=(LIC&&LIC.hasDriver===true)?'Aktif via paket lisensi Lapak+Driver — toggle uji di bawah tidak mematikan Driver.':'FITUR UJI — belum aktif untuk semua pengguna. Nyalakan hanya untuk tahap uji.';}catch(e){}try{var _dbH=_db.querySelector('.helpbox');if(_dbH)_dbH.textContent=(LIC&&LIC.hasDriver===true)?'My Driver AKTIF via paket lisensi (Lapak+Driver). Toggle di bawah hanya override uji.':'My Driver = kurir toko sendiri buat antar pesanan online (tracking + Mogok/SOS). Data kurir tersimpan di cloud toko. Menu Kurir muncul di Pesanan saat fitur ini aktif.';}catch(e){}}}
+function renderSettingMenu(){const p=getProfile();const av=document.getElementById('setProfAvatar');if(av)av.innerHTML=avHTML(p.avatar);const nm=document.getElementById('setProfName');if(nm)nm.textContent=p.name||(CUR_USER?CUR_USER.name:'Pengguna');const rl=document.getElementById('setProfRole');if(rl)rl.textContent=isDeveloper()?'Developer':(ROLES[MY_ROLE]||'');const fb=document.getElementById('floatBarToggle');if(fb)fb.checked=settings.floatBar!==false;const lc=document.getElementById('licCode');if(lc){var _lcv='';try{_lcv=(typeof RESOLVED!=='undefined'&&RESOLVED&&RESOLVED.code)||(((LS.get('licInfoCache',null)||{}).code)||'');}catch(e){}lc.value=_lcv;}renderLicenseStatus();try{renewCalcUI();renewCekPending();}catch(e){}const _licEl=document.getElementById('licCard');if(_licEl){_licEl.style.display=(isOwner()||isDeveloper())?'':'none';}const _dcEl=document.getElementById('deviceCard');if(_dcEl){_dcEl.style.display=(isOwner()||isDeveloper())?'':'none';if(_dcEl.style.display!=='none'){try{renderDeviceList()}catch(e){}}}try{if(typeof renderExpedisiCard==='function')renderExpedisiCard()}catch(e){}const _db=document.getElementById('driverBetaCard');if(_db){_db.style.display=(isOwner()||isDeveloper())?'':'none';const _dt=document.getElementById('driverBetaToggle');if(_dt)_dt.checked=driverBeta();const _dm=document.getElementById('driverBetaMenuRow');if(_dm)_dm.style.display=driverEnabled()?'':'none';try{var _dbS=_db.querySelector(':scope>div>span');if(_dbS)_dbS.textContent=(LIC&&LIC.hasDriver===true)?'Aktif via paket lisensi Lapak+Driver — toggle uji di bawah tidak mematikan Driver.':'FITUR UJI — belum aktif untuk semua pengguna. Nyalakan hanya untuk tahap uji.';}catch(e){}try{var _dbH=_db.querySelector('.helpbox');if(_dbH)_dbH.textContent=(LIC&&LIC.hasDriver===true)?'My Driver AKTIF via paket lisensi (Lapak+Driver). Toggle di bawah hanya override uji.':'My Driver = kurir toko sendiri buat antar pesanan online (tracking + Mogok/SOS). Data kurir tersimpan di cloud toko. Menu Kurir muncul di Pesanan saat fitur ini aktif.';}catch(e){}}}
 async function renderDeviceList(){const el=document.getElementById('deviceList');if(!el)return;var _ps=document.getElementById('pairSection');if(_ps)_ps.style.display=isOwner()?'':'none';var _dl=null;try{_dl=await resolveLicense();}catch(e){}const code=_dl?(_dl.code||''):'';if(!code){el.innerHTML='<div style="font-size:12px;color:var(--mut)">Belum ada lisensi terikat ke toko ini.</div>';return}if(MODE!=='cloud'||!FB){el.innerHTML='<div style="font-size:12px;color:var(--mut)">Offline / mode lokal: daftar perangkat tidak tersedia.</div>';return}el.innerHTML='<div style="font-size:12px;color:var(--mut)">Memuat...</div>';try{const snap=await FB.db.collection('licenses').doc(code).collection('devices').get();const arr=[];snap.forEach(d=>arr.push({id:d.id,...d.data()}));arr.sort((a,b)=>(b.lastSeen||'').localeCompare(a.lastSeen||''));if(!arr.length){el.innerHTML='<div style="font-size:12px;color:var(--mut)">Belum ada perangkat terdaftar untuk kode ini.</div>';return}el.innerHTML=arr.map(d=>'<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px"><b>'+esc(d.model||d.deviceId||d.id)+'</b> <span style="font-size:11px;color:var(--mut)">'+esc(d.platform||'')+' • '+esc((d.lastSeen||'').slice(0,10))+'</span><div style="font-size:12px;color:var(--mut)">'+esc(d.userName||'')+' ('+esc(d.role||'')+') • '+(d.active===false?tr('lic_unpair_by_dev'):tr('lic_paired'))+(d.isDeveloper?' • Developer':'')+'</div>'+(d.active!==false?'<button class="btn btn-outline btn-sm" style="margin-top:6px" onclick="deactivateDevice(\''+String(d.id).replace(/[^A-Za-z0-9_-]/g,'')+'\')">Nonaktifkan</button>':'')+'</div>').join('')}catch(e){el.innerHTML='<div style="font-size:12px;color:var(--mut)">Gagal memuat daftar perangkat: '+esc(e.message||'')+'</div>'}}
 async function deactivateDevice(did){if(!(isOwner()||isDeveloper())){toast(tr('msg_owner_dev_only'));return}if(!confirm('Nonaktifkan perangkat ini? Slot akan bebas untuk HP baru.'))return;var _dd=null;try{_dd=await resolveLicense();}catch(e){}const code=_dd?(_dd.code||''):'';if(!code)return;try{await FB.db.collection('licenses').doc(code).collection('devices').doc(did).set({active:false,deactivatedAt:new Date().toISOString()},{merge:true});toast(tr('msg_device_deactivated'));renderDeviceList()}catch(e){toast('Gagal: '+e.message)}}
 /* code117: pairing kasir web — kode 6 digit dari HP owner; browser terikat ke HP ini, tidak makan slot. */
