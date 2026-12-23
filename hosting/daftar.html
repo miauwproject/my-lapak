@@ -174,7 +174,14 @@ textarea{min-height:70px;resize:vertical}
           <p class="mut" style="margin:8px 0 0">Kode hanya bisa dicek, tidak bisa dibuat dari form ini. Minta kode ke admin My Lapak.</p>
         </div>
       </div>
-      <div class="est" id="dEstimasi">Perkiraan biaya: Gratis — masa Trial 7 hari.</div>
+      </div>
+       <div style="margin-top:14px;text-align:center"><button type="button" id="refToggle" onclick="toggleReferral()" style="background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer">Punya kode referral dari admin?</button></div>
+       <div id="refArea" style="display:none;margin-top:10px">
+         <label>Kode Referral</label>
+         <div class="code-row"><input id="dRefKode" placeholder="Kode referral dari admin" autocomplete="off" oninput="refState.valid=false;refState.code='';var m=document.getElementById('refMsg');if(m)m.style.display='none'"><button class="btn-cek" id="dRefBtn" type="button" onclick="cekReferral()">Cek Kode</button></div>
+         <div class="okmsg" id="refMsg"></div>
+       </div>
+       <div class="est" id="dEstimasi">Perkiraan biaya: Gratis — masa Trial 7 hari.</div>
       <label>Alamat toko <span class="mut">(opsional)</span></label>
       <div id="alamatPicker">
         <select id="aProv" onchange="onProvChange()"><option value="">Memuat provinsi…</option></select>
@@ -223,8 +230,8 @@ function $(id){ return document.getElementById(id); }
 /* daftar-langganan1-referral-23des: paket 1 bulan + promo referral pilih skema dulu */
 var lastPaket = 'trial';
 function paketDipilih(){ var r = document.querySelector('input[name="paket"]:checked'); return r ? r.value : null; }
-function pilihPaket(){ var p = paketDipilih(); if (p) lastPaket = p; document.querySelector('input[name="promo"][value="0"]').checked = true; hitungEstimasi(); }
-function pilihPromo(){ var pr = promoDipilih(); if (pr > 0) { var cur = paketDipilih(); if (cur) lastPaket = cur; document.querySelectorAll('input[name="paket"]').forEach(function(r){ r.checked = false; }); } else if (!paketDipilih()) { var back = document.querySelector('input[name="paket"][value="' + lastPaket + '"]'); if (back) back.checked = true; } hitungEstimasi(); }
+function pilihPaket(){ if (typeof refState !== 'undefined') { refState.valid=false; refState.code=''; } var p = paketDipilih(); if (p) lastPaket = p; document.querySelector('input[name="promo"][value="0"]').checked = true; hitungEstimasi(); }
+function pilihPromo(){ if (typeof refState !== 'undefined' && promoDipilih() > 0) { refState.valid=false; refState.code=''; } var pr = promoDipilih(); if (pr > 0) { var cur = paketDipilih(); if (cur) lastPaket = cur; document.querySelectorAll('input[name="paket"]').forEach(function(r){ r.checked = false; }); } else if (!paketDipilih()) { var back = document.querySelector('input[name="paket"][value="' + lastPaket + '"]'); if (back) back.checked = true; } hitungEstimasi(); }
 function promoDipilih(){ var r = document.querySelector('input[name="promo"]:checked'); return r ? parseInt(r.value,10)||0 : 0; }
 var MAX_HP = {trial:1, langganan1:5, langganan3:5, putus:3};
 var NOMINAL = {trial:0, langganan1:50000, langganan3:150000, putus:350000};
@@ -232,7 +239,7 @@ var PROMO = {3:{pay:3,free:1,total:4,nominal:150000},6:{pay:6,free:2,total:8,nom
 var promoState = {code:'', valid:false, pay:0};
 function rp(n){ return 'Rp' + Number(n||0).toLocaleString('id-ID'); }
 function hitungEstimasi(){
-  var pr = promoDipilih();
+  var pr = promoDipilih();   if (typeof refState !== 'undefined' && refState.valid) { $('dJml').value = 5; $('pkList').classList.add('dim'); $('dEstimasi').textContent = 'Perkiraan biaya: Rp0 — daftar via referral, gratis ' + refState.free + ' bulan, maks 5 HP.'; document.querySelectorAll('#pkList .pk-opt, #promoGrid .pk-opt').forEach(function(el){ el.classList.toggle('on', el.querySelector('input').checked); }); $('codeArea').style.display = 'none'; return; }
   var p = paketDipilih();
   $('dJml').value = pr > 0 ? 5 : (MAX_HP[p] || 1);
   $('pkList').classList.toggle('dim', pr > 0);
@@ -253,6 +260,41 @@ function promoMsgTampil(txt, ok){
   var m = $('promoMsg'); if (!m) return;
   m.textContent = txt; m.className = 'okmsg' + (ok ? '' : ' bad'); m.style.display = 'block';
 }
+
+/* referral-dev-daftar: jalur daftar via kode referral admin, terpisah
+   promo musiman. Skema tidak ditampilkan; kode dicek ke promoCodes
+   (kind referral-dev + hidden), gratis 1/3 bln Rp0. */
+var refState={code:'',valid:false,free:0};
+function toggleReferral(){ var a=$('refArea'); a.style.display=a.style.display==='none'?'block':'none'; }
+function refMsgTampil(txt,ok){ var m=$('refMsg'); if(!m)return; m.textContent=txt; m.className='okmsg'+(ok?'':' bad'); m.style.display='block'; }
+async function cekReferral(){
+  var code=$('dRefKode').value.trim().toUpperCase(); $('dRefKode').value=code;
+  refState={code:'',valid:false,free:0};
+  if(!code){ refMsgTampil('Isi kode referral dulu.',false); return false; }
+  var btn=$('dRefBtn'); btn.disabled=true; btn.textContent='Mengecek…';
+  try{
+    if(!window.firebase) throw new Error('Firebase belum termuat — cek koneksi internet lalu coba lagi.');
+    if(!firebase.apps.length) firebase.initializeApp(CFG);
+    var snap=await firebase.firestore().collection('promoCodes').doc(code).get();
+    if(!snap.exists){ refMsgTampil('Kode referral tidak ditemukan. Cek lagi kodenya.',false); return false; }
+    var d=snap.data()||{};
+    if(d.kind!=='referral-dev'||d.hidden!==true||Number(d.payMonths)!==0||[1,3].indexOf(Number(d.freeMonths))<0){ refMsgTampil('Kode ini bukan kode referral daftar. Kode promo musiman diisi di kotak Promo Referral di atas.',false); return false; }
+    if(d.cancelled||d.active===false){ refMsgTampil('Kode referral ini sudah dibatalkan.',false); return false; }
+    if(d.validUntil&&Date.parse(d.validUntil)<Date.now()-864e5){ refMsgTampil('Kode referral ini sudah kedaluwarsa.',false); return false; }
+    var quota=Number(d.quota); if(!Number.isInteger(quota)||quota<1)quota=1;
+    var used=Number(d.usedCount); if(!Number.isInteger(used)||used<0)used=0;
+    if(quota-used<=0){ refMsgTampil('Kuota kode referral ini sudah penuh.',false); return false; }
+    refState={code:code,valid:true,free:Number(d.freeMonths)};
+    document.querySelectorAll('input[name="paket"]').forEach(function(r){r.checked=false;});
+    document.querySelector('input[name="promo"][value="0"]').checked=true;
+    promoState.valid=false; promoState.code='';
+    hitungEstimasi();
+    refMsgTampil('Kode referral valid — gratis '+refState.free+' bulan Rp0, maks 5 HP. Tinggal lengkapi data lalu kirim pendaftaran.',true);
+    return true;
+  }catch(e){ refMsgTampil('Gagal mengecek kode: '+(e.message||e)+' — coba lagi.',false); return false; }
+  finally{ btn.disabled=false; btn.textContent='Cek Kode'; }
+}
+
 async function validasiKodePromo(code, pr){
   if (!window.firebase) throw new Error('Firebase belum termuat — cek koneksi internet lalu coba lagi.');
   if (!firebase.apps.length) firebase.initializeApp(CFG);
@@ -411,7 +453,7 @@ async function kirimDaftar(ev){
       email = $('dEmail').value.trim(), hp = $('dHp').value.trim(),
       jml = parseInt($('dJml').value, 10) || 0;
   var pr = promoDipilih();
-  var paket = pr > 0 ? 'langganan3' : paketDipilih();
+  var paket = (typeof refState !== 'undefined' && refState.valid) ? 'langganan3' : (pr > 0 ? 'langganan3' : paketDipilih());
   if (!nama || !owner || !email || !hp || !jml || !paket) { err.textContent = 'Lengkapi semua kolom bertanda *.'; return false; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Format email tidak valid.'; return false; }
   if (!MAX_HP[paket] || jml !== MAX_HP[paket]) { err.textContent = 'Jumlah HP tidak sesuai paket. Muat ulang halaman lalu pilih paket lagi.'; return false; }
@@ -419,8 +461,7 @@ async function kirimDaftar(ev){
   if (alamat.length > 200) { err.textContent = 'Alamat lebih dari 200 karakter (' + alamat.length + ') — persingkat detail alamat.'; return false; }
   var btn = $('dBtn'); btn.disabled = true; btn.textContent = 'Mengirim…';
   try {
-    var promoCode = '', promoPay = 0, promoFree = 0, promoTotal = 0, nominal = NOMINAL[paket];
-    if (pr > 0) {
+    var promoCode = '', promoPay = 0, promoFree = 0, promoTotal = 0, nominal = NOMINAL[paket];     if (typeof refState !== 'undefined' && refState.valid) { var refOk = await cekReferral(); if (!refOk) { err.textContent = 'Kode referral tidak valid lagi — cek lagi kodenya.'; btn.disabled = false; btn.textContent = 'KIRIM PENDAFTARAN'; return false; } promoCode = refState.code; promoPay = 0; promoFree = refState.free; promoTotal = refState.free; nominal = 0; } else if (pr > 0) {
       var codeNow = $('dKode').value.trim().toUpperCase();
       if (!codeNow) { err.textContent = 'Isi kode referral dulu, atau pilih Tanpa promo.'; btn.disabled = false; btn.textContent = 'KIRIM PENDAFTARAN'; return false; }
       var vr = await validasiKodePromo(codeNow, pr);
